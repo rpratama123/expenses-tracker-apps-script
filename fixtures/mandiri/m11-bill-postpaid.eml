@@ -1,0 +1,37 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Pembayaran Berhasil
+Date: Fri, 31 Jul 2026 10:33:17 +0700
+Message-ID: <fixture-m11-bill-postpaid@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============6779045527356842829=="
+
+--===============6779045527356842829==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penyedia Jasa PLN Postpaid ****5566
+Tanggal 31 Jul 2026
+Jam 10:33:15 WIB
+Nominal Pembayaran Rp 300.000,00
+Biaya Transaksi Rp 2.500,00
+Total Transaksi Rp 302.500,00
+No. Referensi 1000000000000000011
+
+--===============6779045527356842829==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penyedia Jasa PLN Postpaid ****5566</p><p>=
+Tanggal 31 Jul 2026</p><p>Jam 10:33:15 WIB</p><p>Nominal Pembayaran Rp 300.00=
+0,00</p><p>Biaya Transaksi Rp 2.500,00</p><p>Total Transaksi Rp 302.500,00</p=
+><p>No. Referensi 1000000000000000011</p></div></body></html>
+
+--===============6779045527356842829==--

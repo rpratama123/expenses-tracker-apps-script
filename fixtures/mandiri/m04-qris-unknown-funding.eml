@@ -1,0 +1,36 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Pembayaran Berhasil!
+Date: Wed, 07 Oct 2026 19:02:13 +0700
+Message-ID: <fixture-m04-qris-unknown-funding@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============9035305433258198792=="
+
+--===============9035305433258198792==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima TOKO SERBA ADA - ID
+Tanggal 7 Okt 2026
+Jam 19:02:11 WIB
+Nominal Transaksi Rp 48.500,00
+No. Referensi 1000000000000000004
+Sumber Dana BUDI HARTONO ****1111 Simpan email
+
+--===============9035305433258198792==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima TOKO SERBA ADA - ID</p><p>Tanggal=
+ 7 Okt 2026</p><p>Jam 19:02:11 WIB</p><p>Nominal Transaksi Rp 48.500,00</p><p=
+>No. Referensi 1000000000000000004</p><p>Sumber Dana BUDI HARTONO ****1111 Si=
+mpan email</p></div></body></html>
+
+--===============9035305433258198792==--

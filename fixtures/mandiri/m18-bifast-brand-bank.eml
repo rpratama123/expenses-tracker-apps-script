@@ -1,0 +1,42 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer dengan BI Fast Berhasil
+Date: Sat, 03 Oct 2026 19:15:24 +0700
+Message-ID: <fixture-m18-bifast-brand-bank@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============1541307581055681222=="
+
+--===============1541307581055681222==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima HENDRA Seabank - 900112233445
+Tanggal 3 Okt 2026
+Jam 19:15:22 WIB
+Nominal Transfer Rp 27.000,00
+Biaya Transfer Rp 2.500,00
+Total Transaksi Rp 29.500,00
+Tujuan Transaksi Transfer Kekayaan
+No. Referensi BI Fast 20261003BMRIIDJA010O0000000018
+Keterangan -
+Rekening Sumber ANDI WIJAYA ****4821
+
+--===============1541307581055681222==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima HENDRA Seabank - 900112233445</p>=
+<p>Tanggal 3 Okt 2026</p><p>Jam 19:15:22 WIB</p><p>Nominal Transfer Rp 27.000=
+,00</p><p>Biaya Transfer Rp 2.500,00</p><p>Total Transaksi Rp 29.500,00</p><p=
+>Tujuan Transaksi Transfer Kekayaan</p><p>No. Referensi BI Fast 20261003BMRII=
+DJA010O0000000018</p><p>Keterangan -</p><p>Rekening Sumber ANDI WIJAYA ****48=
+21</p></div></body></html>
+
+--===============1541307581055681222==--

@@ -1,0 +1,261 @@
+[
+  {
+    "id": "mandiri.failed_payment",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Pembayaran Tidak Berhasil"]},
+    "outcome": "ignore",
+    "detail": "Payment failed."
+  },
+  {
+    "id": "mandiri.qris_payment",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Pembayaran Berhasil!"]},
+    "outcome": "review",
+    "detail": "The QRIS funding source needs review.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penerima"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "total": ["Nominal Transaksi"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"],
+        "funding_source": ["Sumber Dana"],
+        "qris_reference": ["No. Ref. QRIS", "No Ref QRIS"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "trim"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "funding_source": {"from": "funding_source"},
+        "qris_reference": {"from": "qris_reference", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference"],
+      "glued": ["date", "time", "total", "ref", "qris_reference"]
+    },
+    "set": {"currency": "IDR"},
+    "decisions": [
+      {
+        "if": {"field": "funding_source", "contains": "kartu kredit"},
+        "then": {
+          "outcome": "expense",
+          "detail": "QRIS payment.",
+          "set": {"payment_method": "qris_credit", "funding_type": "credit card"}
+        }
+      },
+      {
+        "if": {"field": "funding_source", "is_owner": true, "masked": true},
+        "then": {
+          "outcome": "expense",
+          "detail": "QRIS payment.",
+          "set": {"payment_method": "qris_debit", "funding_type": "debit account"}
+        }
+      }
+    ],
+    "notes": [
+      {"when": "qris_reference", "text": "Mandiri QRIS ref {qris_reference}"},
+      {"when": "funding_type", "text": "Funding source type: {funding_type}"}
+    ]
+  },
+  {
+    "id": "mandiri.bill_payment",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Pembayaran Berhasil"]},
+    "outcome": "expense",
+    "detail": "Service payment.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penyedia Jasa"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "principal": ["Nominal Pembayaran"],
+        "fee": ["Biaya Transaksi"],
+        "total": ["Total Transaksi"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_masked_suffix"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "principal": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "fee": {"from": "fee", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference", "principal", "fee"]
+    },
+    "set": {"currency": "IDR", "payment_method": "transfer"},
+    "decisions": [
+      {
+        "if": {"field": "merchant", "contains": ["kartu kredit", "credit card"]},
+        "then": {"outcome": "ignore", "detail": "Credit card settlement."}
+      },
+      {
+        "if": {"field": "merchant", "contains": ["pinjaman", "loan", "finance", "cicilan"]},
+        "then": {"outcome": "review", "detail": "Loan or installment payment."}
+      }
+    ],
+    "notes": [{"text": "Service payment principal Rp{principal}, fee Rp{fee}"}]
+  },
+  {
+    "id": "mandiri.topup",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Top-up Berhasil"]},
+    "outcome": "review",
+    "detail": "The top-up type needs review.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penyedia Jasa"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "principal": ["Nominal Top-up"],
+        "fee": ["Biaya Transaksi"],
+        "total": ["Total Transaksi"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_masked_suffix"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "principal": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "fee": {"from": "fee", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference", "principal", "fee"]
+    },
+    "set": {"currency": "IDR", "payment_method": "transfer"},
+    "decisions": [
+      {
+        "if": {"field": "merchant", "contains": "pln prabayar"},
+        "then": {"outcome": "expense", "detail": "Prepaid electricity payment.", "set": {"category": "utilities"}}
+      },
+      {
+        "if": {
+          "field": "merchant",
+          "contains": ["gopay", "ovo", "shopeepay", "dana", "linkaja", "e-money", "flazz", "brizzi", "tapcash"]
+        },
+        "then": {"outcome": "ignore", "detail": "Stored-value top-up."}
+      }
+    ],
+    "notes": [{"text": "Top-up principal Rp{principal}, fee Rp{fee}"}]
+  },
+  {
+    "id": "mandiri.emoney_topup",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Top-up e-money Berhasil"]},
+    "outcome": "ignore",
+    "detail": "Stored-value top-up."
+  },
+  {
+    "id": "mandiri.transfer_same_bank",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Transfer Berhasil"]},
+    "outcome": "review",
+    "detail": "Outgoing transfer needs review.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penerima"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "principal": ["Jumlah Transfer"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "split_recipient"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "principal": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference", "principal"]
+    },
+    "set": {"currency": "IDR", "payment_method": "transfer", "category": "other"},
+    "decisions": [{"if": {"field": "merchant", "is_owner": true}, "then": {"outcome": "ignore", "detail": "Self-transfer."}}],
+    "notes": [{"text": "Transfer principal Rp{principal}"}, {"when": "fee", "text": "Fee Rp{fee}"}]
+  },
+  {
+    "id": "mandiri.transfer_compact",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Transfer Berhasil"]},
+    "outcome": "review",
+    "detail": "Outgoing transfer needs review.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penerima"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "principal": ["Nominal"],
+        "fee": ["Biaya Transaksi"],
+        "total": ["Total Transaksi"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "split_recipient"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "principal": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "fee": {"from": "fee", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference", "principal", "fee"],
+      "glued": ["date", "time", "principal", "fee", "total", "ref"]
+    },
+    "set": {"currency": "IDR", "payment_method": "transfer", "category": "other"},
+    "decisions": [{"if": {"field": "merchant", "is_owner": true}, "then": {"outcome": "ignore", "detail": "Self-transfer."}}],
+    "notes": [{"text": "Transfer principal Rp{principal}"}, {"when": "fee", "text": "Fee Rp{fee}"}]
+  },
+  {
+    "id": "mandiri.transfer_interbank",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "mandiri",
+    "match": {
+      "from": ["noreply.livin@bankmandiri.co.id"],
+      "subject": ["Transfer dengan BI Fast Berhasil", "Transfer Online Berhasil"]
+    },
+    "outcome": "review",
+    "detail": "Outgoing transfer needs review.",
+    "extract": {
+      "labels": {
+        "merchant": ["Penerima"],
+        "date": ["Tanggal"],
+        "time": ["Jam"],
+        "principal": ["Nominal Transfer"],
+        "fee": ["Biaya Transfer"],
+        "total": ["Total Transaksi"],
+        "ref": ["No. Referensi BI Fast", "No Referensi BI Fast", "No. Referensi", "No Referensi", "Nomor Referensi"],
+        "other": ["Keterangan", "Tujuan Transaksi", "Simpan email", "Rekening Sumber", "Merchant PAN"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "split_recipient"},
+        "expense_at": {"from": ["date", "time"], "transform": "date_id_month", "tz": "Asia/Jakarta"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "bank_reference": {"from": "ref", "transform": "trim", "pattern": "^(\\S{1,120})(?: |$)"},
+        "principal": {"from": "principal", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"},
+        "fee": {"from": "fee", "transform": "amount_id", "pattern": "^(?:Rp|IDR) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "amount", "bank_reference", "principal", "fee"]
+    },
+    "set": {"currency": "IDR", "payment_method": "transfer", "category": "other"},
+    "decisions": [{"if": {"field": "merchant", "is_owner": true}, "then": {"outcome": "ignore", "detail": "Self-transfer."}}],
+    "notes": [{"text": "Transfer principal Rp{principal}"}, {"when": "fee", "text": "Fee Rp{fee}"}]
+  }
+]

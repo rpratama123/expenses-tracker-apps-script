@@ -1,0 +1,41 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Notifikasi Transaksi QRIS Kartu Kredit Jenius
+Date: Sun, 11 Oct 2026 20:34:10 +0700
+Message-ID: <fixture-j01-id-qris@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============0579369722711271033=="
+
+--===============0579369722711271033==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hai Andi Wijaya,
+
+Terima kasih telah bertransaksi menggunakan Kartu Kredit Jenius. Kamu baru sa=
+ja melakukan transaksi pada
+No. Kartu: 400000******1234
+Merchant: MARTABAK MANIS BANG JALI QR
+Tanggal & waktu transaksi: 11/10/2026 20:34:03
+Total Transaksi: RP 16.000,00
+Jika kamu tidak melakukan transaksi ini, segera hubungi 1500 365.
+
+--===============0579369722711271033==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hai Andi Wijaya,</p><p>Terima kasih telah =
+bertransaksi menggunakan Kartu Kredit Jenius. Kamu baru saja melakukan transa=
+ksi pada</p><p>No. Kartu: 400000******1234</p><p>Merchant: MARTABAK MANIS BAN=
+G JALI QR</p><p>Tanggal & waktu transaksi: 11/10/2026 20:34:03</p><p>Total Tr=
+ansaksi: RP 16.000,00</p><p>Jika kamu tidak melakukan transaksi ini, segera h=
+ubungi 1500 365.</p></div></body></html>
+
+--===============0579369722711271033==--

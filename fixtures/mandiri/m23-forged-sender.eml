@@ -1,0 +1,35 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Pembayaran Berhasil!
+Date: Fri, 09 Oct 2026 10:00:02 +0700
+Message-ID: <fixture-m23-forged-sender@example.invalid>
+Authentication-Results: mx.google.com; dkim=none; spf=fail (google.com: domain
+ of noreply@bankmandiri.co.id does not designate 198.51.100.7 as permitted
+ sender) smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=fail (p=REJECT
+ sp=REJECT dis=QUARANTINE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4892989279104204964=="
+
+--===============4892989279104204964==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima TOKO PALSU - ID
+Tanggal 9 Okt 2026
+Jam 10:00:00 WIB
+Nominal Transaksi Rp 9.999.000,00
+No. Referensi 1000000000000000023
+Sumber Dana ANDI WIJAYA ****4821 Simpan email
+
+--===============4892989279104204964==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima TOKO PALSU - ID</p><p>Tanggal 9 O=
+kt 2026</p><p>Jam 10:00:00 WIB</p><p>Nominal Transaksi Rp 9.999.000,00</p><p>=
+No. Referensi 1000000000000000023</p><p>Sumber Dana ANDI WIJAYA ****4821 Simp=
+an email</p></div></body></html>
+
+--===============4892989279104204964==--

@@ -1,0 +1,31 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Credit Card Transaction Notification
+Date: Fri, 16 Oct 2026 09:00:00 +0700
+Message-ID: <fixture-j08-en-missing-fields@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4152460992765713255=="
+
+--===============4152460992765713255==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hi Andi Wijaya,
+
+Something about your card changed. Open the app for details.
+
+--===============4152460992765713255==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hi Andi Wijaya,</p><p>Something about your=
+ card changed. Open the app for details.</p></div></body></html>
+
+--===============4152460992765713255==--

@@ -1,0 +1,39 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Credit Card Transaction Notification
+Date: Mon, 12 Oct 2026 18:22:00 +0700
+Message-ID: <fixture-j06-en-card-usd@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3591002109875263797=="
+
+--===============3591002109875263797==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hi Andi Wijaya,
+
+Thank you for using Jenius Credit Card. You've just made a transaction with
+Card number: 400000******1234
+Merchant: CLOUDHOST, INC +18005550199 US
+Transaction date & time: 12 OCT 2026 18:21:53 WIB
+Total: USD 10.80
+If you did not make this transaction, please call 1500 365.
+
+--===============3591002109875263797==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hi Andi Wijaya,</p><p>Thank you for using =
+Jenius Credit Card. You've just made a transaction with</p><p>Card number: 40=
+0000******1234</p><p>Merchant: CLOUDHOST, INC +18005550199 US</p><p>Transacti=
+on date & time: 12 OCT 2026 18:21:53 WIB</p><p>Total: USD 10.80</p><p>If you =
+did not make this transaction, please call 1500 365.</p></div></body></html>
+
+--===============3591002109875263797==--

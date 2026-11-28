@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "files": [
+    {"file": "mandiri.json", "sha256": "525ab7df53d34f2c92768d389fcfedbbc2093e4ac292f3b982b8f8ea8563c57e"},
+    {"file": "jenius.json", "sha256": "ba7d3ae902c4201084e2401b7c3cfecbf13ff5edbc8a4d880048a21ef5dc21c8"},
+    {"file": "keywords.json", "sha256": "8631de17ad3a715bb63586d5c0ccfd29f21edb5638c7f5bc6bf11c4acc1ae228"}
+  ]
+}

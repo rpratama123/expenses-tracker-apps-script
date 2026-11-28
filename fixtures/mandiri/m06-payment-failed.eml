@@ -1,0 +1,34 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Pembayaran Tidak Berhasil
+Date: Wed, 05 Aug 2026 07:30:15 +0700
+Message-ID: <fixture-m06-payment-failed@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3015802265662951960=="
+
+--===============3015802265662951960==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima TOKO SERBA ADA
+Tanggal 5 Agu 2026
+Jam 07:30:13 WIB
+Nominal Transaksi Rp 18.000,00
+No. Referensi 1000000000000000006
+
+--===============3015802265662951960==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima TOKO SERBA ADA</p><p>Tanggal 5 Ag=
+u 2026</p><p>Jam 07:30:13 WIB</p><p>Nominal Transaksi Rp 18.000,00</p><p>No. =
+Referensi 1000000000000000006</p></div></body></html>
+
+--===============3015802265662951960==--

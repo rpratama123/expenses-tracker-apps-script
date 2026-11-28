@@ -1,0 +1,309 @@
+{
+  "mandiri/m01-qris-debit.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_debit",
+    "amount": "20000.00",
+    "currency": "IDR",
+    "merchant": "WARUNG SEDERHANA BAROKAH - ID",
+    "expense_at": "2026-10-05T12:41:07+07:00",
+    "bank_reference": "1000000000000000001"
+  },
+  "mandiri/m02-qris-credit.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_credit",
+    "amount": "35000.00",
+    "currency": "IDR",
+    "merchant": "KEDAI KOPI SENJA - ID",
+    "expense_at": "2026-10-06T08:15:30+07:00",
+    "bank_reference": "1000000000000000002"
+  },
+  "mandiri/m03-qris-idr-with-fee.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_debit",
+    "amount": "104200.00",
+    "currency": "IDR",
+    "merchant": "Tokopedia 8800000000000001",
+    "expense_at": "2026-11-01T04:15:07+07:00",
+    "bank_reference": "1000000000000000003",
+    "note": "Amount is Nominal Transaksi (before fee), as the original parser does. Merchant starts with tokopedia: default category shopping + confirm_category prompt."
+  },
+  "mandiri/m04-qris-unknown-funding.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Sumber Dana is neither a credit card nor an owner name, so the method can't be decided."
+  },
+  "mandiri/m05-qris-missing-fields.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Known subject, pattern fails: must go to Review, never be dropped."
+  },
+  "mandiri/m06-payment-failed.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Tidak Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored"
+  },
+  "mandiri/m07-topup-pln-prepaid.eml": {
+    "bank": "mandiri",
+    "subject": "Top-up Berhasil",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "transfer",
+    "amount": "503500.00",
+    "currency": "IDR",
+    "merchant": "PLN Prabayar",
+    "expense_at": "2026-08-30T13:12:05+07:00",
+    "bank_reference": "1000000000000000007",
+    "category": "utilities"
+  },
+  "mandiri/m08-topup-gopay.eml": {
+    "bank": "mandiri",
+    "subject": "Top-up Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored",
+    "note": "Stored-value top-up."
+  },
+  "mandiri/m09-topup-unknown.eml": {
+    "bank": "mandiri",
+    "subject": "Top-up Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "candidate_amount": "101000.00"
+  },
+  "mandiri/m10-card-settlement.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored",
+    "note": "Credit-card settlement is not a new expense."
+  },
+  "mandiri/m11-bill-postpaid.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "transfer",
+    "amount": "302500.00",
+    "currency": "IDR",
+    "merchant": "PLN Postpaid",
+    "expense_at": "2026-07-31T10:33:15+07:00",
+    "bank_reference": "1000000000000000011",
+    "note": "Bill payments use Total Transaksi (fee included)."
+  },
+  "mandiri/m12-bill-loan.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Loan / instalment payments need review."
+  },
+  "mandiri/m13-transfer-same-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "merchant": "DEWI LESTARI",
+    "candidate_amount": "200000.00"
+  },
+  "mandiri/m14-transfer-qr-compact.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "merchant": "RINA KUSUMA",
+    "candidate_amount": "42000.00",
+    "note": "Compact layout: labels glued to values, recipient glued to 'Bank'."
+  },
+  "mandiri/m15-transfer-online-self.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer Online Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored",
+    "note": "Self-transfer (recipient is an owner name)."
+  },
+  "mandiri/m16-bifast-to-person.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer dengan BI Fast Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "merchant": "SITI RAHMAWATI",
+    "candidate_amount": "2702500.00"
+  },
+  "mandiri/m17-topup-emoney.eml": {
+    "bank": "mandiri",
+    "subject": "Top-up e-money Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored"
+  },
+  "mandiri/m18-bifast-brand-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer dengan BI Fast Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "merchant": "HENDRA",
+    "note": "One-word bank brand, no 'Bank' token."
+  },
+  "mandiri/m19-bifast-account-before-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer dengan BI Fast Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "merchant": "AGUS SETIAWAN",
+    "note": "Account number before the bank name."
+  },
+  "mandiri/m20-bifast-self-brand-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer dengan BI Fast Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored",
+    "note": "Self-transfer, one-word bank brand."
+  },
+  "mandiri/m21-bifast-self-account-before-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer dengan BI Fast Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored",
+    "note": "Self-transfer, account number before bank."
+  },
+  "mandiri/m22-unknown-subject-promo.eml": {
+    "bank": "mandiri",
+    "subject": "Promo Spesial Livin' Akhir Tahun",
+    "outcome": "unmatched",
+    "python_status": "ignored",
+    "note": "Unknown subject from a bank sender: log as unmatched, do not review."
+  },
+  "mandiri/m23-forged-sender.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil!",
+    "outcome": "unverified",
+    "python_status": "expense",
+    "note": "Authentication-Results shows dkim/dmarc fail. The old parser had no check and would import it; the new app must not."
+  },
+  "jenius/j01-id-qris.eml": {
+    "bank": "jenius",
+    "subject": "Notifikasi Transaksi QRIS Kartu Kredit Jenius",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_credit",
+    "amount": "16000.00",
+    "currency": "IDR",
+    "merchant": "MARTABAK MANIS BANG JALI QR",
+    "expense_at": "2026-10-11T20:34:03+07:00"
+  },
+  "jenius/j02-id-card-usd-phone-suffix.eml": {
+    "bank": "jenius",
+    "subject": "Notifikasi Transaksi Kartu Kredit Jenius",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "credit_card",
+    "amount": "10.80",
+    "currency": "USD",
+    "merchant": "CLOUDHOST, INC",
+    "expense_at": "2026-10-12T17:21:53+07:00",
+    "note": "Phone number + country code stripped from merchant."
+  },
+  "jenius/j03-id-card-sgd.eml": {
+    "bank": "jenius",
+    "subject": "Transaksi Kartu Kredit d-Card",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "credit_card",
+    "amount": "1.38",
+    "currency": "SGD",
+    "merchant": "EXAMPLE CLOUD SINGAPORE SG",
+    "expense_at": "2026-10-02T09:10:11+07:00",
+    "note": "SGD 1,38 means 1.38, not 138."
+  },
+  "jenius/j04-en-qris.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card QRIS Transaction Notification",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_credit",
+    "amount": "13000.00",
+    "currency": "IDR",
+    "merchant": "BUBUR AYAM PAK KUMIS",
+    "expense_at": "2026-10-15T07:34:07+07:00"
+  },
+  "jenius/j05-en-qris-thousands.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card QRIS Transaction Notification",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_credit",
+    "amount": "1250000.00",
+    "currency": "IDR",
+    "merchant": "TOKO ELEKTRONIK MAJU",
+    "expense_at": "2026-10-15T12:01:44+07:00"
+  },
+  "jenius/j06-en-card-usd.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card Transaction Notification",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "credit_card",
+    "amount": "10.80",
+    "currency": "USD",
+    "merchant": "CLOUDHOST, INC",
+    "expense_at": "2026-10-12T18:21:53+07:00"
+  },
+  "jenius/j07-en-card-apple.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card Transaction Notification",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "credit_card",
+    "amount": "75000.00",
+    "currency": "IDR",
+    "merchant": "APPLE.COM/BILL ITUNES.COM IE",
+    "expense_at": "2026-10-14T07:21:41+07:00",
+    "note": "apple.com/bill prefix: confirm_category prompt after logging."
+  },
+  "jenius/j08-en-missing-fields.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card Transaction Notification",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Known subject, pattern fails."
+  },
+  "jenius/j09-id-unsupported-currency.eml": {
+    "bank": "jenius",
+    "subject": "Notifikasi Transaksi Kartu Kredit Jenius",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Currency not in Settings goes to review."
+  },
+  "jenius/j10-refund.eml": {
+    "bank": "jenius",
+    "subject": "Pengembalian Dana Transaksi Kartu Kredit Jenius",
+    "outcome": "ignore",
+    "python_status": "ignored"
+  },
+  "jenius/j11-cancelled.eml": {
+    "bank": "jenius",
+    "subject": "Transaksi Kartu Kredit Jenius Berhasil Dibatalkan",
+    "outcome": "review",
+    "python_status": "review",
+    "note": "Cancelled transaction: review, no candidate."
+  },
+  "jenius/j12-card-payment-unknown-subject.eml": {
+    "bank": "jenius",
+    "subject": "Pembayaran Kartu Kredit Jenius Berhasil",
+    "outcome": "unmatched",
+    "python_status": "ignored",
+    "note": "Not a purchase; unknown subject is logged as unmatched."
+  }
+}

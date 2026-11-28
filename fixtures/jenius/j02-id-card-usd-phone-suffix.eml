@@ -1,0 +1,41 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Notifikasi Transaksi Kartu Kredit Jenius
+Date: Mon, 12 Oct 2026 17:22:00 +0700
+Message-ID: <fixture-j02-id-card-usd-phone-suffix@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============0209392119452091149=="
+
+--===============0209392119452091149==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hai Andi Wijaya,
+
+Terima kasih telah bertransaksi menggunakan Kartu Kredit Jenius. Kamu baru sa=
+ja melakukan transaksi pada
+No. Kartu: 400000******1234
+Merchant: CLOUDHOST, INC +18005550199 US
+Tanggal & waktu transaksi: 12 OCT 2026 17:21:53 WIB
+Total Transaksi: USD 10,80
+Jika kamu tidak melakukan transaksi ini, segera hubungi 1500 365.
+
+--===============0209392119452091149==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hai Andi Wijaya,</p><p>Terima kasih telah =
+bertransaksi menggunakan Kartu Kredit Jenius. Kamu baru saja melakukan transa=
+ksi pada</p><p>No. Kartu: 400000******1234</p><p>Merchant: CLOUDHOST, INC +18=
+005550199 US</p><p>Tanggal & waktu transaksi: 12 OCT 2026 17:21:53 WIB</p><p>=
+Total Transaksi: USD 10,80</p><p>Jika kamu tidak melakukan transaksi ini, seg=
+era hubungi 1500 365.</p></div></body></html>
+
+--===============0209392119452091149==--

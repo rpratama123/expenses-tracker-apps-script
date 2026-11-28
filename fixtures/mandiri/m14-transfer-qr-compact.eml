@@ -1,0 +1,38 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer Berhasil
+Date: Sat, 14 Nov 2026 10:58:27 +0700
+Message-ID: <fixture-m14-transfer-qr-compact@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4574133107198466168=="
+
+--===============4574133107198466168==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Penerima RINA KUSUMABank BCA
+Tanggal14 Nov 2026
+Jam10:58:25 WIB NominalRp 40.000,00 Biaya TransaksiRp 2.000,00 Total Transaks=
+iRp 42.000,00
+No. Referensi1000000000014
+Keterangan -
+Sumber Dana ANDI WIJAYA****4821 Simpan email
+
+--===============4574133107198466168==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima RINA KUSUMABank BCA</p><p>Tanggal=
+14 Nov 2026</p><p>Jam10:58:25 WIB NominalRp 40.000,00 Biaya TransaksiRp 2.000=
+,00 Total TransaksiRp 42.000,00</p><p>No. Referensi1000000000014</p><p>Ketera=
+ngan -</p><p>Sumber Dana ANDI WIJAYA****4821 Simpan email</p></div></body></h=
+tml>
+
+--===============4574133107198466168==--

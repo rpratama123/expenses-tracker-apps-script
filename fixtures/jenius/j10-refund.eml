@@ -1,0 +1,30 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Pengembalian Dana Transaksi Kartu Kredit Jenius
+Date: Wed, 21 Oct 2026 10:00:00 +0700
+Message-ID: <fixture-j10-refund@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============2547289145334028262=="
+
+--===============2547289145334028262==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hai Andi Wijaya, dana sebesar Rp 75.000,00 telah dikembalikan ke Kartu Kredit=
+ Jenius kamu.
+
+--===============2547289145334028262==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hai Andi Wijaya, dana sebesar Rp 75.000,00=
+ telah dikembalikan ke Kartu Kredit Jenius kamu.</p></div></body></html>
+
+--===============2547289145334028262==--

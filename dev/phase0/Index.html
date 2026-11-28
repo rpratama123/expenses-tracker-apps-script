@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base target="_top">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/css/ionic.bundle.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/css/palettes/dark.system.css">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/dist/ionic/ionic.esm.js"></script>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@8.1.1/dist/ionicons/ionicons.esm.js"></script>
+    <?!= include('Styles'); ?>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header class="ion-no-border">
+        <ion-toolbar><ion-title data-copy="title"></ion-title></ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <main>
+          <dl>
+            <dt data-copy="viewport"></dt>
+            <dd id="viewport"></dd>
+            <dt data-copy="components"></dt>
+            <dd aria-live="polite">
+              <span id="components" data-copy="checking"></span>
+              <ion-skeleton-text id="component-skeleton" aria-hidden="true" animated></ion-skeleton-text>
+            </dd>
+            <dt data-copy="storage"></dt>
+            <dd id="storage" aria-live="polite"></dd>
+          </dl>
+          <ion-button id="save">
+            <ion-icon slot="start" name="save-outline" aria-hidden="true"></ion-icon>
+            <span data-copy="save"></span>
+          </ion-button>
+          <button type="button" id="retry" data-copy="retry" hidden></button>
+        </main>
+      </ion-content>
+    </ion-app>
+    <?!= include('Strings'); ?>
+    <script>
+      const storageKey = 'expenses-dev-phase0-counter';
+      const viewport = document.getElementById('viewport');
+      const storage = document.getElementById('storage');
+      const components = document.getElementById('components');
+      const skeleton = document.getElementById('component-skeleton');
+      const button = document.getElementById('save');
+      const retry = document.getElementById('retry');
+
+      for (const node of document.querySelectorAll('[data-copy]')) {
+        node.textContent = strings[node.dataset.copy];
+      }
+
+      function measureViewport() {
+        const { clientWidth, clientHeight } = document.documentElement;
+        viewport.textContent = strings.size(clientWidth, clientHeight);
+      }
+
+      function updateCounter(increment = false) {
+        try {
+          let count = Number(localStorage.getItem(storageKey)) || 0;
+          if (increment) localStorage.setItem(storageKey, ++count);
+          storage.textContent = count ? strings.count(count) : strings.empty;
+        } catch (_) {
+          storage.textContent = strings.storageBlocked;
+        }
+      }
+
+      function showComponentResult(loaded) {
+        skeleton.hidden = true;
+        components.textContent = loaded ? strings.loaded : strings.loadError;
+        button.hidden = !loaded;
+        retry.hidden = loaded;
+      }
+
+      const timer = setTimeout(() => showComponentResult(false), 8000);
+      Promise.all(['ion-content', 'ion-button', 'ion-icon'].map((tag) => customElements.whenDefined(tag)))
+        .then(() => button.componentOnReady())
+        .then(() => showComponentResult(true), () => showComponentResult(false))
+        .finally(() => clearTimeout(timer));
+
+      measureViewport();
+      updateCounter();
+      window.addEventListener('resize', measureViewport);
+      button.addEventListener('click', () => updateCounter(true));
+      retry.addEventListener('click', () => window.location.reload());
+    </script>
+  </body>
+</html>

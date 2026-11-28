@@ -1,0 +1,144 @@
+[
+  {
+    "id": "jenius.refund",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {"from": ["jenius_noreply@smbci.com"], "subject_contains": ["pengembalian dana", "refund"]},
+    "outcome": "ignore",
+    "detail": "Refund notification."
+  },
+  {
+    "id": "jenius.cancelled",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {"from": ["jenius_noreply@smbci.com"], "subject_contains": ["berhasil dibatalkan", "cancel"]},
+    "outcome": "review",
+    "detail": "Cancelled card transaction. Check for an existing expense."
+  },
+  {
+    "id": "jenius.qris_credit_id",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {
+      "from": ["jenius_noreply@smbci.com"],
+      "subject": ["Notifikasi Transaksi QRIS Kartu Kredit Jenius", "Credit Card QRIS Transaction Notification"]
+    },
+    "outcome": "expense",
+    "detail": "Card transaction.",
+    "extract": {
+      "labels": {
+        "merchant": ["Merchant:"],
+        "datetime": ["Tanggal & waktu transaksi:", "Tanggal&waktu transaksi:"],
+        "total": ["Total Transaksi:"],
+        "other": ["Jika kamu tidak melakukan transaksi ini", "If you did not make this transaction"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_phone_suffix"},
+        "expense_at": {"from": "datetime", "transform": "date_dmy", "tz": "Asia/Jakarta"},
+        "currency": {"from": "total", "transform": "currency", "pattern": "^(Rp|[A-Z]{3}) ?[0-9]"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|[A-Z]{3}) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "currency", "amount"]
+    },
+    "set": {"payment_method": "qris_credit"},
+    "reference": "message_id"
+  },
+  {
+    "id": "jenius.credit_card_id",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {
+      "from": ["jenius_noreply@smbci.com"],
+      "subject": [
+        "Transaksi Kartu Kredit d-Card",
+        "Notifikasi Transaksi Kartu Kredit Jenius",
+        "Credit Card Transaction Notification"
+      ]
+    },
+    "outcome": "expense",
+    "detail": "Card transaction.",
+    "extract": {
+      "labels": {
+        "merchant": ["Merchant:"],
+        "datetime": ["Tanggal & waktu transaksi:", "Tanggal&waktu transaksi:"],
+        "total": ["Total Transaksi:"],
+        "other": ["Jika kamu tidak melakukan transaksi ini", "If you did not make this transaction"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_phone_suffix"},
+        "expense_at": {"from": "datetime", "transform": "date_dmy", "tz": "Asia/Jakarta"},
+        "currency": {"from": "total", "transform": "currency", "pattern": "^(Rp|[A-Z]{3}) ?[0-9]"},
+        "amount": {"from": "total", "transform": "amount_id", "pattern": "^(?:Rp|[A-Z]{3}) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "currency", "amount"]
+    },
+    "set": {"payment_method": "credit_card"},
+    "reference": "message_id"
+  },
+  {
+    "id": "jenius.qris_credit_en",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {
+      "from": ["jenius_noreply@smbci.com"],
+      "subject": ["Notifikasi Transaksi QRIS Kartu Kredit Jenius", "Credit Card QRIS Transaction Notification"]
+    },
+    "outcome": "expense",
+    "detail": "Card transaction.",
+    "extract": {
+      "labels": {
+        "merchant": ["Merchant:"],
+        "datetime": ["Transaction date & time:", "Transaction date&time:"],
+        "total": ["Total:"],
+        "other": ["Jika kamu tidak melakukan transaksi ini", "If you did not make this transaction"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_phone_suffix"},
+        "expense_at": {"from": "datetime", "transform": "date_dmy", "tz": "Asia/Jakarta"},
+        "currency": {"from": "total", "transform": "currency", "pattern": "^(Rp|[A-Z]{3}) ?[0-9]"},
+        "amount": {"from": "total", "transform": "amount_en", "pattern": "^(?:Rp|[A-Z]{3}) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "currency", "amount"]
+    },
+    "set": {"payment_method": "qris_credit"},
+    "reference": "message_id"
+  },
+  {
+    "id": "jenius.credit_card_en",
+    "version": 1,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {
+      "from": ["jenius_noreply@smbci.com"],
+      "subject": [
+        "Transaksi Kartu Kredit d-Card",
+        "Notifikasi Transaksi Kartu Kredit Jenius",
+        "Credit Card Transaction Notification"
+      ]
+    },
+    "outcome": "expense",
+    "detail": "Card transaction.",
+    "extract": {
+      "labels": {
+        "merchant": ["Merchant:"],
+        "datetime": ["Transaction date & time:", "Transaction date&time:"],
+        "total": ["Total:"],
+        "other": ["Jika kamu tidak melakukan transaksi ini", "If you did not make this transaction"]
+      },
+      "fields": {
+        "merchant": {"from": "merchant", "transform": "strip_phone_suffix"},
+        "expense_at": {"from": "datetime", "transform": "date_dmy", "tz": "Asia/Jakarta"},
+        "currency": {"from": "total", "transform": "currency", "pattern": "^(Rp|[A-Z]{3}) ?[0-9]"},
+        "amount": {"from": "total", "transform": "amount_en", "pattern": "^(?:Rp|[A-Z]{3}) ?([0-9][0-9.,]{0,21})(?: |$)"}
+      },
+      "required": ["merchant", "expense_at", "currency", "amount"]
+    },
+    "set": {"payment_method": "credit_card"},
+    "reference": "message_id"
+  }
+]

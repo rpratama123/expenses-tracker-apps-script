@@ -1,0 +1,34 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Top-up e-money Berhasil
+Date: Sat, 30 May 2026 08:32:26 +0700
+Message-ID: <fixture-m17-topup-emoney@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============7257482036015191689=="
+
+--===============7257482036015191689==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penyedia Jasa e-money ****6677
+Tanggal 30 Mei 2026
+Jam 08:32:24 WIB
+Nominal Top-up Rp 500.000,00
+Nomor Referensi 1000000000000000017
+
+--===============7257482036015191689==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penyedia Jasa e-money ****6677</p><p>Tangg=
+al 30 Mei 2026</p><p>Jam 08:32:24 WIB</p><p>Nominal Top-up Rp 500.000,00</p><=
+p>Nomor Referensi 1000000000000000017</p></div></body></html>
+
+--===============7257482036015191689==--

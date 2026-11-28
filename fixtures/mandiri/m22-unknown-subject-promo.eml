@@ -1,0 +1,29 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Promo Spesial Livin' Akhir Tahun
+Date: Fri, 20 Nov 2026 09:00:00 +0700
+Message-ID: <fixture-m22-unknown-subject-promo@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============7388342805957684382=="
+
+--===============7388342805957684382==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Nikmati cashback hingga Rp 50.000 untuk transaksi QRIS pertamamu bulan ini.
+
+--===============7388342805957684382==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Nikmati cashback hingga Rp 50.000 untuk tr=
+ansaksi QRIS pertamamu bulan ini.</p></div></body></html>
+
+--===============7388342805957684382==--

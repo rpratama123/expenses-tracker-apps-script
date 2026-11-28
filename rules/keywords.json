@@ -1,0 +1,105 @@
+{
+  "prefix_defaults": {"tokopedia": "shopping"},
+  "confirm_prefixes": ["tokopedia", "shopee", "apple.com/bill"],
+  "keywords": [
+    {
+      "category": "software_tools",
+      "contains": [
+        "openrouter",
+        "deepseek",
+        "cloudflare",
+        "backblaze",
+        "github",
+        "vercel",
+        "digitalocean",
+        "openai",
+        "anthropic",
+        "notion"
+      ]
+    },
+    {
+      "category": "media_apps",
+      "contains": [
+        "youtube",
+        "truecaller",
+        "netflix",
+        "spotify",
+        "apple.com/bill",
+        "itunes",
+        "google one",
+        "icloud",
+        "disney",
+        "vidio"
+      ]
+    },
+    {
+      "category": "kids_family",
+      "contains": ["kidzoo", "playtopia", "happytopia", "rainbow playground", "fun n play", "aeon fantasy"]
+    },
+    {"category": "snack", "contains": ["snack", "jajan", "kerupuk", "pepes", "roti", "biskuit", "martabak"]},
+    {
+      "category": "food_drink",
+      "contains": [
+        "kopi",
+        "coffee",
+        "cafe",
+        "restaurant",
+        "resto",
+        "bubur",
+        "nasi",
+        "bakso",
+        "ayam",
+        "soto",
+        "warung",
+        "minang",
+        "mcd",
+        "kfc",
+        "starbucks"
+      ]
+    },
+    {
+      "category": "groceries",
+      "contains": ["supermarket", "hypermart", "indomaret", "alfamart", "alfamidi", "lottemart", "superindo", "farmers market"]
+    },
+    {
+      "category": "transport",
+      "contains": [
+        "kereta api",
+        "grab",
+        "gojek",
+        "mypertamina",
+        "spbu",
+        "shell",
+        "bp-akr",
+        "parking",
+        "parkir",
+        "toll",
+        "traveloka",
+        "airasia",
+        "garuda"
+      ]
+    },
+    {"category": "entertainment", "contains": ["cinema", "xxi", "cgv", "timezone", "game"]},
+    {
+      "category": "household_garden",
+      "contains": ["mr diy", "ace hardware", "informa", "garden", "tanaman", "kebun"]
+    },
+    {
+      "category": "pets",
+      "contains": [
+        "petshop",
+        "pet shop",
+        "pet store",
+        "pet care",
+        "pet supplies",
+        "klinik hewan",
+        "dokter hewan",
+        "cat food",
+        "dog food"
+      ]
+    },
+    {"category": "health", "contains": ["apotek", "pharmacy", "hospital", "klinik", "doctor", "dokter"]},
+    {"category": "utilities", "contains": ["pln", "telkom", "indihome", "pdam", "electricity", "listrik"]},
+    {"category": "shopping", "contains": ["tokopedia", "shopee", "lazada", "blibli", "zalora"]}
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "minItems": 1,
+  "items": { "$ref": "#/definitions/rule" },
+  "definitions": {
+    "key": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 80 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "texts": { "type": "array", "minItems": 1, "maxItems": 40, "items": { "$ref": "#/definitions/text" } },
+    "keys": { "type": "array", "minItems": 1, "maxItems": 30, "items": { "$ref": "#/definitions/key" }, "uniqueItems": true },
+    "pattern": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "outcome": { "enum": ["ignore", "expense", "review"] },
+    "fields": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 30,
+      "propertyNames": { "$ref": "#/definitions/key" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from"],
+        "properties": {
+          "from": { "anyOf": [{ "$ref": "#/definitions/key" }, { "$ref": "#/definitions/keys" }] },
+          "pattern": { "$ref": "#/definitions/pattern" },
+          "transform": {
+            "enum": [
+              "amount_id", "amount_en", "date_id_month", "date_dmy", "strip_masked_suffix",
+              "strip_phone_suffix", "split_recipient", "trim", "currency"
+            ]
+          },
+          "tz": { "enum": ["Asia/Jakarta", "Asia/Makassar", "Asia/Jayapura"] }
+        }
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "required"],
+      "oneOf": [{ "required": ["labels"] }, { "required": ["pattern"] }],
+      "properties": {
+        "labels": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 30,
+          "propertyNames": { "$ref": "#/definitions/key" },
+          "additionalProperties": { "$ref": "#/definitions/texts" }
+        },
+        "fields": { "$ref": "#/definitions/fields" },
+        "required": { "$ref": "#/definitions/keys" },
+        "glued": { "$ref": "#/definitions/keys" },
+        "pattern": { "$ref": "#/definitions/pattern" }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "payment_method": { "$ref": "#/definitions/key" },
+        "category": { "$ref": "#/definitions/key" },
+        "funding_type": { "$ref": "#/definitions/text" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["if", "then"],
+      "properties": {
+        "if": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field"],
+          "oneOf": [{ "required": ["contains"] }, { "required": ["is_owner"] }],
+          "properties": {
+            "field": { "$ref": "#/definitions/key" },
+            "contains": { "anyOf": [{ "$ref": "#/definitions/text" }, { "$ref": "#/definitions/texts" }] },
+            "is_owner": { "const": true },
+            "masked": { "type": "boolean" }
+          }
+        },
+        "then": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "outcome": { "$ref": "#/definitions/outcome" },
+            "detail": { "$ref": "#/definitions/text" },
+            "set": { "$ref": "#/definitions/settings" }
+          }
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "minEngine", "bank", "match", "outcome", "detail"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$", "maxLength": 100 },
+        "version": { "type": "integer", "minimum": 1 },
+        "minEngine": { "type": "string", "pattern": "^[0-9]{1,3}\\.[0-9]{1,3}(\\.[0-9]{1,3})?$" },
+        "bank": { "$ref": "#/definitions/key" },
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from"],
+          "anyOf": [{ "required": ["subject"] }, { "required": ["subject_contains"] }],
+          "properties": {
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z0-9_.+\\-]+@[a-z0-9\\-]+(\\.[a-z0-9\\-]+)+$" }
+            },
+            "subject": { "$ref": "#/definitions/texts" },
+            "subject_contains": { "$ref": "#/definitions/texts" }
+          }
+        },
+        "outcome": { "$ref": "#/definitions/outcome" },
+        "detail": { "$ref": "#/definitions/text" },
+        "extract": { "$ref": "#/definitions/extraction" },
+        "set": { "$ref": "#/definitions/settings" },
+        "reference": { "const": "message_id" },
+        "decisions": { "type": "array", "maxItems": 20, "items": { "$ref": "#/definitions/decision" } },
+        "notes": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "$ref": "#/definitions/text" },
+              "when": { "$ref": "#/definitions/key" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

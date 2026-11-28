@@ -1,0 +1,38 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer Online Berhasil
+Date: Wed, 24 Dec 2025 15:09:44 +0700
+Message-ID: <fixture-m15-transfer-online-self@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4639607835566732465=="
+
+--===============4639607835566732465==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima ANDI WIJAYA Bank Tabungan Pensiunan Nasional - 4455
+Tanggal 24 Des 2025
+Jam 15:09:42 WIB
+Nominal Transfer Rp 5.600.000,00
+Biaya Transfer Rp 6.500,00
+Total Transaksi Rp 5.606.500,00
+No. Referensi 1000000000000000015
+
+--===============4639607835566732465==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima ANDI WIJAYA Bank Tabungan Pensiun=
+an Nasional - 4455</p><p>Tanggal 24 Des 2025</p><p>Jam 15:09:42 WIB</p><p>Nom=
+inal Transfer Rp 5.600.000,00</p><p>Biaya Transfer Rp 6.500,00</p><p>Total Tr=
+ansaksi Rp 5.606.500,00</p><p>No. Referensi 1000000000000000015</p></div></bo=
+dy></html>
+
+--===============4639607835566732465==--

@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+node_modules/
+.build-dev/
+.clasp*.json
+client_secret*.json
+.env
+.env.*
+/data/
+/reference/
+/dev/screenshots/
+/dev/anonymized/
+*.eml
+!/fixtures/**/*.eml

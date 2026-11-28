@@ -1,0 +1,56 @@
+<style>
+  :root {
+    color-scheme: light dark;
+    --ion-color-primary: #0f766e;
+    --ion-color-primary-rgb: 15, 118, 110;
+    --ion-color-primary-contrast: #fff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #0d6861;
+    --ion-color-primary-tint: #27847d;
+  }
+
+  main {
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  html:not(.ios, .md) body {
+    padding: 16px;
+    background: Canvas;
+    color: CanvasText;
+    font-family: system-ui, sans-serif;
+  }
+
+  html:not(.ios, .md) ion-header {
+    display: block;
+    max-width: 1100px;
+    margin-inline: auto;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 4px 0 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  ion-button {
+    min-height: 44px;
+    text-transform: none;
+  }
+
+  ion-skeleton-text {
+    max-width: 144px;
+  }
+
+  #retry {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 4px;
+    color: var(--ion-color-primary-contrast);
+    background: var(--ion-color-primary);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

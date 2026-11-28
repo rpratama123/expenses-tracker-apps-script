@@ -1,0 +1,39 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer dengan BI Fast Berhasil
+Date: Sun, 30 Aug 2026 13:10:38 +0700
+Message-ID: <fixture-m16-bifast-to-person@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============7624139838457211300=="
+
+--===============7624139838457211300==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima SITI RAHMAWATI Bank Rakyat Indonesia - 012345678901234
+Tanggal 30 Agu 2026
+Jam 13:10:36 WIB
+Nominal Transfer Rp 2.700.000,00
+Biaya Transfer Rp 2.500,00
+Total Transaksi Rp 2.702.500,00
+Tujuan Transaksi Pembelian
+No. Referensi BI Fast 20260830BMRIIDJA010O0000000016
+
+--===============7624139838457211300==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima SITI RAHMAWATI Bank Rakyat Indone=
+sia - 012345678901234</p><p>Tanggal 30 Agu 2026</p><p>Jam 13:10:36 WIB</p><p>=
+Nominal Transfer Rp 2.700.000,00</p><p>Biaya Transfer Rp 2.500,00</p><p>Total=
+ Transaksi Rp 2.702.500,00</p><p>Tujuan Transaksi Pembelian</p><p>No. Referen=
+si BI Fast 20260830BMRIIDJA010O0000000016</p></div></body></html>
+
+--===============7624139838457211300==--

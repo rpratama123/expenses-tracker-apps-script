@@ -1,0 +1,37 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Top-up Berhasil
+Date: Sun, 30 Aug 2026 15:12:07 +0700
+Message-ID: <fixture-m09-topup-unknown@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============5419688065950770785=="
+
+--===============5419688065950770785==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penyedia Jasa Voucher Nusantara ****1234
+Tanggal 30 Agu 2026
+Jam 15:12:05 WIB
+Nominal Top-up Rp 100.000,00
+Biaya Transaksi Rp 1.000,00
+Total Transaksi Rp 101.000,00
+No. Referensi 1000000000000000009
+
+--===============5419688065950770785==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penyedia Jasa Voucher Nusantara ****1234</=
+p><p>Tanggal 30 Agu 2026</p><p>Jam 15:12:05 WIB</p><p>Nominal Top-up Rp 100.0=
+00,00</p><p>Biaya Transaksi Rp 1.000,00</p><p>Total Transaksi Rp 101.000,00</=
+p><p>No. Referensi 1000000000000000009</p></div></body></html>
+
+--===============5419688065950770785==--

@@ -1,0 +1,39 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Credit Card QRIS Transaction Notification
+Date: Thu, 15 Oct 2026 07:34:14 +0700
+Message-ID: <fixture-j04-en-qris@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============9130619419369610364=="
+
+--===============9130619419369610364==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hi Andi Wijaya,
+
+Thank you for using Jenius Credit Card. You've just made a transaction with
+Card number: 400000******1234
+Merchant: BUBUR AYAM PAK KUMIS
+Transaction date & time: 15/10/2026 07:34:07
+Total: IDR 13,000.00
+If you did not make this transaction, please call 1500 365.
+
+--===============9130619419369610364==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Hi Andi Wijaya,</p><p>Thank you for using =
+Jenius Credit Card. You've just made a transaction with</p><p>Card number: 40=
+0000******1234</p><p>Merchant: BUBUR AYAM PAK KUMIS</p><p>Transaction date & =
+time: 15/10/2026 07:34:07</p><p>Total: IDR 13,000.00</p><p>If you did not mak=
+e this transaction, please call 1500 365.</p></div></body></html>
+
+--===============9130619419369610364==--

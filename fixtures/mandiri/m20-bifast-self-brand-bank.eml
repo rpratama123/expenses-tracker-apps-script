@@ -1,0 +1,38 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer dengan BI Fast Berhasil
+Date: Sat, 03 Oct 2026 20:15:24 +0700
+Message-ID: <fixture-m20-bifast-self-brand-bank@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8740710633643721747=="
+
+--===============8740710633643721747==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima ANDI WIJAYA Seabank - 900112233446
+Tanggal 3 Okt 2026
+Jam 20:15:22 WIB
+Nominal Transfer Rp 27.000,00
+Biaya Transfer Rp 2.500,00
+Total Transaksi Rp 29.500,00
+No. Referensi BI Fast 20261003BMRIIDJA010O0000000020
+
+--===============8740710633643721747==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima ANDI WIJAYA Seabank - 90011223344=
+6</p><p>Tanggal 3 Okt 2026</p><p>Jam 20:15:22 WIB</p><p>Nominal Transfer Rp 2=
+7.000,00</p><p>Biaya Transfer Rp 2.500,00</p><p>Total Transaksi Rp 29.500,00<=
+/p><p>No. Referensi BI Fast 20261003BMRIIDJA010O0000000020</p></div></body></=
+html>
+
+--===============8740710633643721747==--

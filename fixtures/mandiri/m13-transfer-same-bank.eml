@@ -1,0 +1,36 @@
+From: Livin' by Mandiri <noreply.livin@bankmandiri.co.id>
+To: andi.wijaya@example.com
+Subject: Transfer Berhasil
+Date: Mon, 13 Jul 2026 11:06:27 +0700
+Message-ID: <fixture-m13-transfer-same-bank@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@bankmandiri.co.id
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@bankmandiri.co.id designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@bankmandiri.co.id; dmarc=pass (p=REJECT sp=REJECT
+ dis=NONE) header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8382070300370014462=="
+
+--===============8382070300370014462==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima DEWI LESTARI Bank Mandiri - 1230000000001
+Tanggal 13 Jul 2026
+Jam 11:06:25 WIB
+Jumlah Transfer Rp 200.000,00
+No. Referensi 1000000000000000013
+Keterangan -
+
+--===============8382070300370014462==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Penerima DEWI LESTARI Bank Mandiri - 12300=
+00000001</p><p>Tanggal 13 Jul 2026</p><p>Jam 11:06:25 WIB</p><p>Jumlah Transf=
+er Rp 200.000,00</p><p>No. Referensi 1000000000000000013</p><p>Keterangan -</=
+p></div></body></html>
+
+--===============8382070300370014462==--

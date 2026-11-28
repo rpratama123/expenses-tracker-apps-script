@@ -1,0 +1,29 @@
+From: Jenius <jenius_noreply@smbci.com>
+To: andi.wijaya@example.com
+Subject: Pembayaran Kartu Kredit Jenius Berhasil
+Date: Sun, 25 Oct 2026 10:00:00 +0700
+Message-ID: <fixture-j12-card-payment-unknown-subject@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.i=@smbci.com
+ header.s=selector1 header.b=FIXTURE; spf=pass (google.com: domain of
+ noreply@smbci.com designates 192.0.2.10 as permitted sender)
+ smtp.mailfrom=noreply@smbci.com; dmarc=pass (p=REJECT sp=REJECT dis=NONE)
+ header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============5068430551519193996=="
+
+--===============5068430551519193996==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Pembayaran tagihan kartu kredit kamu berhasil.
+
+--===============5068430551519193996==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><div class=3D"mail"><p>Pembayaran tagihan kartu kredit kamu berha=
+sil.</p></div></body></html>
+
+--===============5068430551519193996==--
