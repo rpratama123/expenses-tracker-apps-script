@@ -31,6 +31,15 @@ test('each bank rule has synthetic fixture coverage', () => {
   for (const rule of bankRules) assert.ok(exercised.has(rule.id), rule.id + ' needs a fixture');
 });
 
+test('Mandiri still ignores OVO top-ups as stored value', () => {
+  const { message } = fixtures.find(({ name }) => name === 'mandiri/m08-topup-gopay.eml');
+  const result = RuleEngine.parseEmail({
+    ...message, text: message.text.replaceAll('GoPay', 'OVO'), html: message.html.replaceAll('GoPay', 'OVO'),
+  }, bankRules, testContext);
+  assert.equal(result.outcome, 'ignore');
+  assert.equal(result.detail, 'Stored-value top-up.');
+});
+
 test('HTML alternatives can supply fields omitted from plain text', () => {
   const { message } = fixtures.find(({ name }) => name.includes('m01-'));
   const result = RuleEngine.parseEmail({ ...message, text: 'Penerima unknown' }, bankRules, testContext);

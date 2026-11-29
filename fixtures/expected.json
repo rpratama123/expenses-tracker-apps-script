@@ -72,9 +72,16 @@
   "mandiri/m08-topup-gopay.eml": {
     "bank": "mandiri",
     "subject": "Top-up Berhasil",
-    "outcome": "ignore",
+    "outcome": "review",
     "python_status": "ignored",
-    "note": "Stored-value top-up."
+    "candidate_amount": "101000.00",
+    "payment_method": "transfer",
+    "currency": "IDR",
+    "merchant": "GoPay Customer",
+    "expense_at": "2026-08-30T14:20:05+07:00",
+    "bank_reference": "1000000000000000008",
+    "category": "other",
+    "note": "GoPay top-ups need review because they can be sent to someone else."
   },
   "mandiri/m09-topup-unknown.eml": {
     "bank": "mandiri",

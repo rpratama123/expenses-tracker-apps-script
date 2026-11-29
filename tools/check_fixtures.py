@@ -2,9 +2,8 @@
 """Run the reference Python parser over every fixture and compare with expected.json.
 
 This proves the synthetic emails exercise the same behaviour the original parser
-was tested for. The new Apps Script rule engine must reach the `outcome` column;
-`unmatched` and `unverified` are new behaviours the old parser didn't have, so for
-those only `python_status` is checked here.
+was tested for. The Apps Script rule engine uses the `outcome` column. This
+checker uses `python_status` and checks fields for cases with the same disposition.
 
 Usage: python3 check_fixtures.py
 """
@@ -62,10 +61,11 @@ for rel, exp in expected.items():
             checks["bank_reference"] = got.get("bank_reference")
         if "category" in exp:
             checks["category"] = got.get("category")
-    if "candidate_amount" in exp:
-        checks["candidate_amount"] = candidate.get("amount")
-    if "merchant" in exp and exp["outcome"] == "review":
-        checks["merchant"] = candidate.get("merchant")
+    if exp["python_status"] == exp["outcome"] == "review":
+        if "candidate_amount" in exp:
+            checks["candidate_amount"] = candidate.get("amount")
+        if "merchant" in exp:
+            checks["merchant"] = candidate.get("merchant")
     bad = {k: (v, exp.get(k)) for k, v in checks.items() if v != exp.get(k)}
     if bad:
         failures += 1

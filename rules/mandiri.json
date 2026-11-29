@@ -106,7 +106,7 @@
   },
   {
     "id": "mandiri.topup",
-    "version": 1,
+    "version": 2,
     "minEngine": "1.0",
     "bank": "mandiri",
     "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Top-up Berhasil"]},
@@ -140,9 +140,13 @@
         "then": {"outcome": "expense", "detail": "Prepaid electricity payment.", "set": {"category": "utilities"}}
       },
       {
+        "if": {"field": "merchant", "contains": "gopay"},
+        "then": {"outcome": "review", "detail": "Check who received the GoPay top-up.", "set": {"category": "other"}}
+      },
+      {
         "if": {
           "field": "merchant",
-          "contains": ["gopay", "ovo", "shopeepay", "dana", "linkaja", "e-money", "flazz", "brizzi", "tapcash"]
+          "contains": ["ovo", "shopeepay", "dana", "linkaja", "e-money", "flazz", "brizzi", "tapcash"]
         },
         "then": {"outcome": "ignore", "detail": "Stored-value top-up."}
       }
