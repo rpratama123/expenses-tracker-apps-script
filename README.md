@@ -17,7 +17,7 @@ Everything Codex needs to start building, and nothing from your real ledger.
 | `AGENTS.md` | Instructions Codex reads automatically, including the dev/test loop |
 | `.gitignore` | Keeps credentials, build output and real emails out of git |
 | `.agents/skills/expense-ui/SKILL.md` | UI design rules Codex loads for UI work |
-| `fixtures/` | 35 synthetic Mandiri and Jenius emails (.eml) + `expected.json` |
+| `fixtures/` | Synthetic and reviewed anonymized bank emails with expected parser results |
 | `reference/python/` | Your original parser and ledger CLI, cleaned |
 | `reference/*.json` | Default categories, banks, payment methods; classification settings |
 | `tools/` | Fixture generator and checker |
@@ -35,7 +35,7 @@ They reproduce the layouts your Python tests covered, including the tricky ones:
 
 They are reconstructions, not copies of real bank emails, so real emails may differ in markup. In phase 1, export 3–5 real emails per type from Gmail, run them through `npm run anonymize`, check the output yourself, and add them next to these.
 
-`python3 tools/check_fixtures.py` runs your original parser over every fixture: all 35 match. Two outcomes are new behaviour the old parser didn't have: `unmatched` (unknown subject from a bank sender) and `unverified` (a forged sender).
+`python3 tools/check_fixtures.py` checks each fixture against the original Python parser. The Apps Script tests also cover `unmatched` for unknown subjects and `unverified` for forged senders.
 
 ## Development
 

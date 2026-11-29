@@ -1,0 +1,40 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Top-up Berhasil
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-4187f40b-c738-45c2-97db-fda013984cf3@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============4200331918569009729=="
+
+--===============4200331918569009729==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penyedia Jasa GoPay ****6489
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Top-up Rp 10.000,00
+Biaya Transaksi Rp 1.100,00
+Total Transaksi Rp 10.100,00
+No. Referensi 000568526623985889
+Rekening Sumber ANDI WIJAYA ****9148
+Simpan email -
+
+--===============4200331918569009729==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penyedia Jasa GoPay ****6489
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Top-up Rp 10.000,00
+Biaya Transaksi Rp 1.100,00
+Total Transaksi Rp 10.100,00
+No. Referensi 000568526623985889
+Rekening Sumber ANDI WIJAYA ****9148
+Simpan email -</pre>
+
+--===============4200331918569009729==--

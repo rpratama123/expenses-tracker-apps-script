@@ -1,0 +1,46 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Pembayaran Berhasil!
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-30967882-a2d3-48a3-bae1-8a2bc658fa2a@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8044193112244310377=="
+
+--===============8044193112244310377==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima TOKO CONTOH - ID
+Tanggal 5 Agu 2026
+Jam 08:30:00 WIB
+Nominal Transaksi Rp 10.000,00
+No. Referensi 0004793185369309728
+No. Ref. QRIS 000696410202
+Merchant PAN 0008051495458528679
+Sumber Dana ANDI WIJAYA ****7710
+Simpan email -
+penerima TOKO CONTOH
+penerima TOKO CONTOH
+penerima TOKO CONTOH
+
+--===============8044193112244310377==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penerima TOKO CONTOH - ID
+Tanggal 5 Agu 2026
+Jam 08:30:00 WIB
+Nominal Transaksi Rp 10.000,00
+No. Referensi 0004793185369309728
+No. Ref. QRIS 000696410202
+Merchant PAN 0008051495458528679
+Sumber Dana ANDI WIJAYA ****7710
+Simpan email -
+penerima TOKO CONTOH
+penerima TOKO CONTOH
+penerima TOKO CONTOH</pre>
+
+--===============8044193112244310377==--
