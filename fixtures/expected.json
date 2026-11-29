@@ -316,6 +316,32 @@
     "outcome": "ignore",
     "python_status": "ignored"
   },
+  "mandiri/m35-transfer-online.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer Online Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "payment_method": "transfer",
+    "currency": "IDR",
+    "merchant": "BUDI CONTOH",
+    "expense_at": "2026-06-05T08:30:00+07:00",
+    "bank_reference": "0001089264586123953",
+    "candidate_amount": "100100.00",
+    "category": "other"
+  },
+  "mandiri/m36-transfer-same-bank.eml": {
+    "bank": "mandiri",
+    "subject": "Transfer Berhasil",
+    "outcome": "review",
+    "python_status": "review",
+    "payment_method": "transfer",
+    "currency": "IDR",
+    "merchant": "BUDI CONTOH",
+    "expense_at": "2026-10-05T08:30:00+07:00",
+    "bank_reference": "0001281055012640179",
+    "candidate_amount": "100000.00",
+    "category": "other"
+  },
   "jenius/j01-id-qris.eml": {
     "bank": "jenius",
     "subject": "Notifikasi Transaksi QRIS Kartu Kredit Jenius",

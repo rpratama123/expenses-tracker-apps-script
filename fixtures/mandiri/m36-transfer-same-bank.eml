@@ -1,0 +1,38 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Transfer Berhasil
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-5feb89bb-f4e3-43c2-bffd-d6984883e2c4@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============6128634642259225935=="
+
+--===============6128634642259225935==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima BUDI CONTOH Bank Contoh - 000133744370
+Tanggal 05 Okt 2026
+Jam 08:30:00 WIB
+Jumlah Transfer Rp 100.000,00
+No. Referensi 0001281055012640179
+Keterangan -
+Rekening Sumber ANDI WIJAYA ****6851
+Simpan email -
+
+--===============6128634642259225935==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penerima BUDI CONTOH Bank Contoh - 000133744370
+Tanggal 05 Okt 2026
+Jam 08:30:00 WIB
+Jumlah Transfer Rp 100.000,00
+No. Referensi 0001281055012640179
+Keterangan -
+Rekening Sumber ANDI WIJAYA ****6851
+Simpan email -</pre>
+
+--===============6128634642259225935==--
