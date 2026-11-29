@@ -1,0 +1,28 @@
+From: jenius_noreply@smbci.com
+Subject: Credit Card QRIS Transaction Notification
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-e8aeb37d-83cb-4a88-a7e7-3d5e93a7d5b4@example.invalid>
+Authentication-Results:
+ mx.google.com; dkim=pass header.d=smbci.com; dmarc=pass header.from=smbci.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3281706100105505665=="
+
+--===============3281706100105505665==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Merchant: TOKO CONTOH
+Transaction date & time: 05/11/2026 08:30:00
+Total: IDR 10,000.00
+
+--===============3281706100105505665==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Merchant: TOKO CONTOH
+Transaction date &amp; time: 05/11/2026 08:30:00
+Total: IDR 10,000.00</pre>
+
+--===============3281706100105505665==--

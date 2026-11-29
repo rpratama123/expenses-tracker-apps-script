@@ -1,0 +1,40 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Pembayaran Berhasil
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-12937f0c-c24e-469c-bf17-34cf24c399da@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============5008060864674050881=="
+
+--===============5008060864674050881==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penyedia Jasa Kartu Kredit ****2213
+Tanggal 05 Okt 2026
+Jam 08:30:00 WIB
+Nominal Pembayaran Rp 100.000,00
+Biaya Transaksi Rp 0,00
+Total Transaksi Rp 100.000,00
+No. Referensi 0008037724578944728
+Rekening Sumber ANDI WIJAYA ****4409
+Simpan email -
+
+--===============5008060864674050881==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penyedia Jasa Kartu Kredit ****2213
+Tanggal 05 Okt 2026
+Jam 08:30:00 WIB
+Nominal Pembayaran Rp 100.000,00
+Biaya Transaksi Rp 0,00
+Total Transaksi Rp 100.000,00
+No. Referensi 0008037724578944728
+Rekening Sumber ANDI WIJAYA ****4409
+Simpan email -</pre>
+
+--===============5008060864674050881==--

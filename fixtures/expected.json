@@ -304,6 +304,18 @@
     "candidate_amount": "100100.00",
     "category": "other"
   },
+  "mandiri/m33-card-settlement.eml": {
+    "bank": "mandiri",
+    "subject": "Pembayaran Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored"
+  },
+  "mandiri/m34-topup-emoney.eml": {
+    "bank": "mandiri",
+    "subject": "Top-up e-money Berhasil",
+    "outcome": "ignore",
+    "python_status": "ignored"
+  },
   "jenius/j01-id-qris.eml": {
     "bank": "jenius",
     "subject": "Notifikasi Transaksi QRIS Kartu Kredit Jenius",
@@ -417,5 +429,17 @@
     "outcome": "unmatched",
     "python_status": "ignored",
     "note": "Not a purchase; unknown subject is logged as unmatched."
+  },
+  "jenius/j13-en-qris-gmail.eml": {
+    "bank": "jenius",
+    "subject": "Credit Card QRIS Transaction Notification",
+    "outcome": "expense",
+    "python_status": "expense",
+    "payment_method": "qris_credit",
+    "amount": "10000.00",
+    "currency": "IDR",
+    "merchant": "TOKO CONTOH",
+    "expense_at": "2026-11-05T08:30:00+07:00",
+    "bank_reference": "<fixture-e8aeb37d-83cb-4a88-a7e7-3d5e93a7d5b4@example.invalid>"
   }
 }

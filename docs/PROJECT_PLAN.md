@@ -157,6 +157,7 @@ Six phases, about 18–24 focused days for one developer; v1.0 ships at the end 
    - Real-device Android Chrome validation can run alongside Phase 1. The owner will test the DEV deployment when the device is available.
 2. **Phase 1 — Repo and rule engine (3–4 days).** Public repo, MIT license, clasp, CI with gitleaks, a ReDoS check and an innerHTML check; the anonymize script. RuleEngine.js and Transforms.js; Mandiri, Jenius and keyword rules as JSON; anonymized fixtures for every case in the parser reference below.
    - Exit: `npm test` passes every fixture with the expected outcome, amount, method and merchant.
+   - Use the available Jenius Gmail sample for real-mail coverage. The anonymized Outlook drafts can verify message layouts with synthetic authentication in tests. Add more direct Gmail samples as they arrive.
 3. **Phase 2 — Storage, poller, registry (4–5 days).** Sheet schema, Setup wizard, timer trigger with lock, per-bank mail location, three-step dedupe, Review queue, rule fetch with hash check, cache and fallback; sender verification, formula-safe writes, resumable polling, watchdog and schema migrations.
    - Exit: a week of real mail imports with zero duplicates; every known-subject parse failure is in Review; a 90-day backfill finishes across several runs; a test email with a forged sender is marked unverified and not imported.
 4. **Phase 3 — Classification (2 days).** MerchantRules lookup, optional Gemini with an enum schema of category ids, threshold 0.65, saved results, keyword fallback, at most 20 calls per run.
