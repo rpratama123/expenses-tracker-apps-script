@@ -1,0 +1,40 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Pembayaran Berhasil!
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-2b86a1d9-26f0-4806-87b3-9722f35e2e9b@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3801260949999338673=="
+
+--===============3801260949999338673==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima TOKO CONTOH - ID
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Transaksi Rp 10.000,00
+No. Referensi 0001642801018148068
+No. Ref. QRIS 000529042989
+Merchant PAN 0004558362621815357
+Sumber Dana Kartu Kredit Contoh ****9338
+Simpan email -
+
+--===============3801260949999338673==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penerima TOKO CONTOH - ID
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Transaksi Rp 10.000,00
+No. Referensi 0001642801018148068
+No. Ref. QRIS 000529042989
+Merchant PAN 0004558362621815357
+Sumber Dana Kartu Kredit Contoh ****9338
+Simpan email -</pre>
+
+--===============3801260949999338673==--

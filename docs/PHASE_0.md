@@ -74,6 +74,7 @@ Create a second deployment with **Deploy → New deployment → Web app**. Selec
 | Desktop Chrome | The deployed page rendered in dark mode, and Ionic and Ionicons loaded. |
 | iOS Safari | The deployed page fit a 393 × 694 viewport without sideways scrolling. Ionic and Ionicons loaded, and no Google banner covered the page in the screenshot. The saved value survived refresh and reopening a closed Safari tab. The deployment opened while two Google accounts were signed in. |
 | iOS home-screen bookmark | The bookmark reopened the deployment with the saved value reset. When the dashboard opens with an empty cache, it loads its data from the Sheet through `bootstrap`. |
-| Android Chrome | Real-device check pending while Phase 1 proceeds. Check the deployment on the device when available. |
+| Samsung Internet on Android | Ionic and Ionicons loaded in dark mode at 360 px wide. The Google banner reduced the viewport from 736 px to 651 px high and left the save button visible. The owner confirmed that the saved value survived reload. |
+| Android Chrome | Chrome-specific behavior, the home-screen bookmark, and access with two signed-in Google accounts can be checked on Android as follow-ups. |
 
 The Android check can run alongside Phase 1.

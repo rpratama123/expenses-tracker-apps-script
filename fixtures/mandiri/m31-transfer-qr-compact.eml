@@ -1,0 +1,42 @@
+From: noreply.livin@bankmandiri.co.id
+Subject: Transfer Berhasil
+Date: Sat, 28 Nov 2026 08:30:00 +0700
+Message-ID: <fixture-d7ffb1f5-fe76-4c95-9da6-69183bbf2ad6@example.invalid>
+Authentication-Results: mx.google.com; dkim=pass header.d=bankmandiri.co.id;
+ dmarc=pass header.from=bankmandiri.co.id
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============3488697573179177223=="
+
+--===============3488697573179177223==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Penerima BUDI CONTOH Bank Contoh
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Rp 10.000,00
+Biaya Transaksi Rp 1.000,00
+Total Transaksi Rp 10.000,00
+No. Referensi 000802856824
+Keterangan -
+Sumber Dana BUDI CONTOH ****1982
+Simpan email -
+
+--===============3488697573179177223==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<pre>Penerima BUDI CONTOH Bank Contoh
+Tanggal 05 Nov 2026
+Jam 08:30:00 WIB
+Nominal Rp 10.000,00
+Biaya Transaksi Rp 1.000,00
+Total Transaksi Rp 10.000,00
+No. Referensi 000802856824
+Keterangan -
+Sumber Dana BUDI CONTOH ****1982
+Simpan email -</pre>
+
+--===============3488697573179177223==--

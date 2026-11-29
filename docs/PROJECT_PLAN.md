@@ -67,7 +67,7 @@ Each bank email layout becomes one JSON rule; the engine in the script is fixed 
 
 **Rules of the registry**
 
-- **Outcomes** are `expense`, `ignore` (failed payments, e-wallet top-ups, card settlement, self-transfers, refunds) or `review` (transfers to people, unknown funding source, loans, cancellations). A known subject whose pattern fails goes to Review. Mail from a bank sender with an unknown subject (promos, OTPs) is logged in Ingestion as `unmatched` and counted on the dashboard's parser-health card, not pushed into Review.
+- **Outcomes** are `expense`, `ignore` (failed payments, most e-wallet top-ups, card settlement, self-transfers, refunds) or `review` (transfers to people, GoPay top-ups, unknown funding source, loans, cancellations). A known subject whose pattern fails goes to Review. Mail from a bank sender with an unknown subject (promos, OTPs) is logged in Ingestion as `unmatched` and counted on the dashboard's parser-health card, not pushed into Review.
 - **Mail source** is not part of a rule. Each bank row in the Banks tab says where its mail sits: `any`, `inbox` or `label` plus a label name. The poller builds the Gmail query from the rule's sender addresses and that setting, e.g. `from:(noreply.livin@bankmandiri.co.id) label:Mandiri after:1764300000`.
 - **Transforms** are a short list built into the engine: `amount_id` (Rp 16.000,00), `amount_en` (IDR 13,000.00), `date_id_month` (5 Okt 2026), `date_dmy` (28/11/2026 08:30:00), `strip_masked_suffix`, `strip_phone_suffix`, `split_recipient`, `trim`. A rule needing a new transform sets a higher `minEngine`; older installs skip it and show "update available".
 - **Owner names** replace the hard-coded account-holder name in today's parser. The user enters their name(s) in Setup; `is_owner` checks against them for self-transfers and debit funding.
@@ -157,6 +157,7 @@ Six phases, about 18–24 focused days for one developer; v1.0 ships at the end 
    - Real-device Android Chrome validation can run alongside Phase 1. The owner will test the DEV deployment when the device is available.
 2. **Phase 1 — Repo and rule engine (3–4 days).** Public repo, MIT license, clasp, CI with gitleaks, a ReDoS check and an innerHTML check; the anonymize script. RuleEngine.js and Transforms.js; Mandiri, Jenius and keyword rules as JSON; anonymized fixtures for every case in the parser reference below.
    - Exit: `npm test` passes every fixture with the expected outcome, amount, method and merchant.
+   - Use the available Jenius Gmail sample for real-mail coverage. The anonymized Outlook drafts can verify message layouts with synthetic authentication in tests. Add more direct Gmail samples as they arrive.
 3. **Phase 2 — Storage, poller, registry (4–5 days).** Sheet schema, Setup wizard, timer trigger with lock, per-bank mail location, three-step dedupe, Review queue, rule fetch with hash check, cache and fallback; sender verification, formula-safe writes, resumable polling, watchdog and schema migrations.
    - Exit: a week of real mail imports with zero duplicates; every known-subject parse failure is in Review; a 90-day backfill finishes across several runs; a test email with a forged sender is marked unverified and not imported.
 4. **Phase 3 — Classification (2 days).** MerchantRules lookup, optional Gemini with an enum schema of category ids, threshold 0.65, saved results, keyword fallback, at most 20 calls per run.
@@ -260,7 +261,7 @@ The agent builds plain JavaScript for the Apps Script V8 runtime, with no bundle
 
 ## Build spec: parser behavior reference
 
-The v1 rules must reproduce the existing Python parser exactly; this table is its behavior. Subjects match case-insensitively after trimming. Body text = plain part + HTML part with tags stripped, joined and whitespace-collapsed, because some Mandiri templates drop a space in one of the two parts.
+The existing Python parser is the behavior reference. The tables below define the v1 outcomes. Subjects match case-insensitively after trimming. Body text = plain part + HTML part with tags stripped, joined and whitespace-collapsed, because some Mandiri templates drop a space in one of the two parts.
 
 **Mandiri** — sender `noreply.livin@bankmandiri.co.id`, all times WIB (Asia/Jakarta).
 
@@ -269,7 +270,7 @@ The v1 rules must reproduce the existing Python parser exactly; this table is it
 | Pembayaran Tidak Berhasil | ignore | Failed payment. |
 | Pembayaran Berhasil! | expense or review | QRIS / merchant payment. Merchant = text after "Penerima"; date "Tanggal 5 Okt 2026 Jam 08:30:00 WIB"; amount = "Nominal Transaksi" (Rp or IDR), not the total with fee; reference = "No. Referensi"; optional "No. Ref. QRIS" goes to the note. Method from "Sumber Dana": contains "Kartu Kredit" → `qris_credit`; an owner name followed by a masked number (∗∗∗∗1234) → `qris_debit`; anything else → review. |
 | Pembayaran Berhasil | expense, ignore or review | Bill payment. Merchant = "Penyedia Jasa" minus masked suffix. Amount = "Total Transaksi" (fee included); note keeps principal and fee; method `transfer`. Merchant contains "kartu kredit" or "credit card" → ignore (card settlement). Contains pinjaman, loan, finance or cicilan → review. |
-| Top-up Berhasil | expense, ignore or review | "Penyedia Jasa" contains "PLN Prabayar" → expense, amount = Total Transaksi, category utilities, method transfer. Contains gopay, ovo, shopeepay, dana, linkaja, e-money, flazz, brizzi or tapcash → ignore (stored value). Anything else → review. |
+| Top-up Berhasil | expense, ignore or review | "Penyedia Jasa" contains "PLN Prabayar" → expense, amount = Total Transaksi, category utilities, method transfer. GoPay → review because the recipient could be someone else, with Total Transaksi, category other, and method transfer. Contains ovo, shopeepay, dana, linkaja, e-money, flazz, brizzi or tapcash → ignore (stored value). Anything else → review. |
 | Top-up e-money Berhasil | ignore | Stored value. |
 | Transfer dengan BI Fast Berhasil, Transfer Online Berhasil | ignore or review | Recipient block after "Penerima"; amounts "Nominal Transfer", "Biaya Transfer", "Total Transaksi"; reference after "No. Referensi" (optionally "BI Fast"). Recipient is an owner name → ignore (self-transfer). Otherwise review with candidate: amount = total, category other, merchant = recipient name. |
 | Transfer Berhasil | ignore or review | Same as above, two layouts: "Jumlah Transfer" with no fee, or a compact "Nominal / Biaya Transaksi / Total Transaksi" layout with no space after labels ("Tanggal14 Nov 2026"). |
