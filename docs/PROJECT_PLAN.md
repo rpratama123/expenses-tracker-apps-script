@@ -159,7 +159,7 @@ Six phases, about 18–24 focused days for one developer; v1.0 ships at the end 
    - Exit: `npm test` passes every fixture with the expected outcome, amount, method and merchant.
    - Use the available Jenius Gmail sample for real-mail coverage. The anonymized Outlook drafts can verify message layouts with synthetic authentication in tests. Add more direct Gmail samples as they arrive.
 3. **Phase 2 — Storage, poller, registry (4–5 days).** Sheet schema, Setup wizard, timer trigger with lock, per-bank mail location, three-step dedupe, Review queue, rule fetch with hash check, cache and fallback; sender verification, formula-safe writes, resumable polling, watchdog and schema migrations.
-   - Exit: a week of real mail imports with zero duplicates; every known-subject parse failure is in Review; a 90-day backfill finishes across several runs; a test email with a forged sender is marked unverified and not imported.
+   - Phase 2 exits when the owner confirms that the live import comparison has enough data and found zero duplicates. Aim for a few days of Mandiri and Jenius imports. Every known-subject parse failure must land in Review. The 90-day backfill must finish across several runs. A forged-sender test email must be marked `unverified` without creating an expense.
 4. **Phase 3 — Classification (2 days).** MerchantRules lookup, optional Gemini with an enum schema of category ids, threshold 0.65, saved results, keyword fallback, at most 20 calls per run.
    - Exit: with the key removed or invalid, imports still succeed with a keyword or Other category; a merchant classified once never calls Gemini again.
 5. **Phase 4 — Dashboard, manual entry, mobile polish (6–8 days).** One `api()` dispatcher with a single bootstrap call on open; summary, charts, filters, list, edit, Review screen, manual form, settings; the mobile items in Features.
@@ -175,7 +175,7 @@ Codex can't sign in to Google, approve permissions or use your phone, so each ph
 | --- | --- |
 | 0 | Install Node and clasp, then do the one-time dev setup in "Development and testing loop" (test Sheet, Cloud project, OAuth client, `clasp login`, script ID for Codex). Create a Gemini key in Google AI Studio. Open the test web app on your phone and report what you see. |
 | 1 | Create the public GitHub repo. Export 3–5 real emails per email type from Gmail (Show original ▸ Download), run `npm run anonymize` on them, and check the output before Codex commits it. |
-| 2 | Run Setup in the test Sheet and approve Google's permission screen. For one week, compare imported expenses against your bank apps and report misses. |
+| 2 | Run Setup in the test Sheet and approve Google's permission screen. Compare imported expenses against your bank apps for a few days. Report misses or duplicates and confirm when you have enough comparison data. |
 | 3 | Paste the Gemini key in Settings and check the categories it picks. |
 | 4 | Use the dashboard on your phone for daily expenses; review the screenshot set Codex produces. |
 | 5 | Make the template Sheet from a clean install, share it as "anyone with the link can view", and put its copy link in the README. Ask one other person to install from the README alone, then tag v1.0. |
