@@ -134,8 +134,11 @@ function harness() {
             .sort((left, right) => right.internalDate - left.internalDate);
           const first = Number(query.pageToken || 0);
           const next = first + query.maxResults;
-          return { messages: selected.slice(first, next).map(({ id }) => ({ id })),
-            nextPageToken: selected.length > next ? String(next) : undefined };
+          const messagesInPage = selected.slice(first, next).map(({ id }) => ({ id }));
+          const hasEstimate = query.fields?.includes('resultSizeEstimate');
+          if (!messagesInPage.length && !hasEstimate) return null;
+          return { messages: messagesInPage, nextPageToken: selected.length > next ? String(next) : undefined,
+            ...(hasEstimate ? { resultSizeEstimate: selected.length } : {}) };
         },
         get: (_user, id) => {
           if (failMessage === id && failuresRemaining > 0) {
@@ -321,4 +324,24 @@ test('a ninety-day backfill follows page tokens across bounded runs', () => {
   assert.ok(app.read('Ingestion').every((record) => record.status === 'unmatched'));
   assert.equal(app.read('Expenses').length, 0);
   assert.equal(app.read('Review').length, 0);
+});
+
+test('an empty Gmail search completes its window and allows new mail on the next run', () => {
+  const app = harness();
+  app.setup(app.form({ days: 0, location: 'label' }));
+
+  app.advance(5 * 60000);
+  const empty = app.invoke('pollMail()');
+  assert.equal(empty.ok, true);
+  assert.equal(empty.summary.errors, 0);
+  assert.equal(empty.summary.pending, 0);
+  assert.equal(empty.summary.processed, 0);
+
+  app.advance(5 * 60000);
+  app.addMessage('new-alert', 'mandiri/m01-qris-debit.eml', 60000);
+  const next = app.invoke('pollMail()');
+  assert.equal(next.ok, true);
+  assert.equal(next.summary.counts.created, 1);
+  assert.equal(next.summary.pending, 0);
+  assert.equal(app.read('Expenses').length, 1);
 });

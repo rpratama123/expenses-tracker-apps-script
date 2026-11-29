@@ -23,7 +23,8 @@ const Poller = (() => {
     const after = Math.max(0, Math.floor(since / 1000) - 1);
     const options = {
       q: (search.length === 1 ? search[0] : '{' + search.join(' ') + '}') + ' after:' + after + ' before:' + before,
-      maxResults: maxMessages, fields: 'messages(id),nextPageToken',
+      // Gmail can omit the whole response when neither messages nor a page token is present.
+      maxResults: maxMessages, fields: 'messages(id),nextPageToken,resultSizeEstimate',
     };
     if (bank.mail_location === 'inbox') options.labelIds = ['INBOX'];
     if (bank.mail_location === 'label') {
