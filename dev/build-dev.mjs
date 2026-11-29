@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,8 +43,11 @@ Object.assign(manifest, read(join(root, 'dev/appsscript.dev.json')));
 writeFileSync(join(build, 'appsscript.json'), JSON.stringify(manifest, null, 2) + '\n');
 const { owner_names } = testContext;
 const fixtures = loadFixtures().map(({ message, want }) => ({ message, want }));
+const fixtureData = { fixtures, rules: bankRules, context: { owner_names } };
+const hash = createHash('sha256').update(JSON.stringify(fixtureData));
+for (const name of [...files, 'appsscript.json'].sort()) hash.update(readFileSync(join(build, name)));
 writeFileSync(join(build, 'DevFixtures.js'), 'const DevFixtures = ' +
-  JSON.stringify({ fixtures, rules: bankRules, context: { owner_names } }) + ';\n');
+  JSON.stringify({ ...fixtureData, buildId: hash.digest('hex') }) + ';\n');
 files.push('appsscript.json', 'DevFixtures.js');
 writeFileSync(join(build, '.claspignore'), ['**/**', ...files.sort().map((file) => '!' + file.replace(/\\/g, '/')), ''].join('\n'));
 console.log('Built the private DEV source and ' + fixtures.length + ' synthetic fixtures.');

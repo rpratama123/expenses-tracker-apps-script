@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/css/ionic.bundle.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/css/palettes/dark.system.css">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@8.8.21/dist/ionic/ionic.esm.js"></script>
+    <?!= setupInclude_('Styles'); ?>
+  </head>
+  <body>
+    <ion-app>
+      <ion-content class="ion-padding">
+        <main>
+          <div id="loading" aria-busy="true">
+            <ion-skeleton-text animated></ion-skeleton-text>
+            <ion-skeleton-text animated></ion-skeleton-text>
+            <ion-skeleton-text animated></ion-skeleton-text>
+          </div>
+          <p id="error" class="error" role="alert" hidden></p>
+          <ion-button id="retry" hidden data-copy="retry"></ion-button>
+
+          <section id="configure" hidden>
+            <p id="watchdog" role="status" hidden></p>
+            <p id="last-run" class="secondary" hidden></p>
+            <section>
+              <h2 data-copy="general"></h2>
+              <ion-input id="owners" label-placement="stacked" maxlength="400"></ion-input>
+              <ion-input id="timezone" label-placement="stacked"></ion-input>
+              <ion-select id="currency" label-placement="stacked" interface="popover"></ion-select>
+            </section>
+            <section>
+              <h2 data-copy="banks"></h2>
+              <div id="bank-fields"></div>
+            </section>
+            <section>
+              <h2 data-copy="import"></h2>
+              <ion-input id="days" label-placement="stacked" type="number" min="0" max="90" inputmode="numeric"></ion-input>
+              <ion-select id="interval" label-placement="stacked" interface="popover"></ion-select>
+            </section>
+            <section>
+              <h2 data-copy="gemini"></h2>
+              <ion-checkbox id="gemini-enabled" data-copy="enableGemini"></ion-checkbox>
+              <ion-input id="gemini-key" label-placement="stacked" type="password" maxlength="250"></ion-input>
+              <p id="key-status" class="secondary" hidden data-copy="keyStored"></p>
+            </section>
+            <ion-button expand="block" id="preview-button" data-copy="preview"></ion-button>
+          </section>
+
+          <section id="preview" hidden>
+            <h2 data-copy="previewHeading"></h2>
+            <p id="preview-window" class="secondary"></p>
+            <ion-list id="results"></ion-list>
+            <p id="preview-limited" class="secondary" hidden data-copy="limited"></p>
+            <ion-button expand="block" id="install" data-copy="start"></ion-button>
+            <ion-button expand="block" fill="clear" id="edit" data-copy="edit"></ion-button>
+          </section>
+
+          <section id="done" hidden>
+            <h2 data-copy="done"></h2>
+            <p data-copy="timerReady"></p>
+            <ion-button expand="block" id="close" data-copy="close"></ion-button>
+          </section>
+        </main>
+      </ion-content>
+    </ion-app>
+    <?!= setupInclude_('Strings'); ?>
+    <?!= setupInclude_('SetupApp'); ?>
+  </body>
+</html>

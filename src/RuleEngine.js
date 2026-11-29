@@ -192,7 +192,7 @@ const RuleEngine = (() => {
     return result('review', rule, bank, detail, {}, updateAvailable ? { updateAvailable } : {});
   }
 
-  return { parseEmail, maxBodyLength, version };
+  return { parseEmail, maxBodyLength, version, versionSupported };
 })();
 
 if (typeof module !== 'undefined') module.exports = RuleEngine;

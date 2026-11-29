@@ -112,7 +112,7 @@ function phase0CheckGemini_() {
   }
 }
 
-function onOpen() {
+function phase0AddDevMenu_() {
   SpreadsheetApp.getUi().createMenu('DEV checks')
     .addItem('Set Gemini key', 'phase0SaveGeminiKey').addToUi();
 }

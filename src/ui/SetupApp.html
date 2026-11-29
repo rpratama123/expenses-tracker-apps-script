@@ -1,0 +1,184 @@
+<script>
+const el = (id) => document.getElementById(id);
+const sectionIds = ['loading', 'configure', 'preview', 'done'];
+const bankInputs = new Map();
+let requested;
+
+for (const node of document.querySelectorAll('[data-copy]')) node.textContent = strings[node.dataset.copy];
+
+function visible(id) {
+  for (const name of sectionIds) el(name).hidden = name !== id;
+}
+
+function showError(error, retry = false) {
+  el('error').textContent = error || '';
+  el('error').hidden = !error;
+  el('retry').hidden = !retry;
+}
+
+function request(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler((result) => result.ok ? resolve(result.data) : reject(result.error))
+      .withFailureHandler(() => reject(strings.requestError))
+      .api(action, params);
+  });
+}
+
+function options(select, choices) {
+  select.replaceChildren();
+  for (const [value, label] of choices) {
+    const option = document.createElement('ion-select-option');
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  }
+}
+
+function create(tag, label) {
+  const node = document.createElement(tag);
+  if (label) {
+    node.label = label;
+    node.labelPlacement = 'stacked';
+  }
+  return node;
+}
+
+function renderBank(bank) {
+  const fields = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = bank.label;
+  const enabled = create('ion-checkbox');
+  enabled.textContent = strings.enabled;
+  enabled.checked = bank.enabled;
+  const location = create('ion-select', strings.mailLocation);
+  location.interface = 'popover';
+  options(location, Object.entries({ any: strings.any, inbox: strings.inbox, label: strings.label }));
+  location.value = bank.mail_location;
+  const label = create('ion-input', strings.labelName);
+  label.value = bank.label_name;
+  label.maxlength = 225;
+  const update = () => {
+    location.disabled = !enabled.checked;
+    label.hidden = location.value !== 'label';
+    label.disabled = !enabled.checked;
+  };
+  enabled.addEventListener('ionChange', update);
+  location.addEventListener('ionChange', update);
+  update();
+  fields.append(legend, enabled, location, label);
+  el('bank-fields').append(fields);
+  bankInputs.set(bank.id, { enabled, location, label });
+}
+
+function renderState(state) {
+  const settings = state.settings;
+  const inputs = { owners: 'owners', timezone: 'timezone', currency: 'currency',
+    days: 'days', interval: 'interval', 'gemini-key': 'geminiKey' };
+  for (const [id, key] of Object.entries(inputs)) el(id).label = strings[key];
+  options(el('currency'), state.currencies.map(({ id, label }) => [id, label]));
+  options(el('interval'), [[5, strings.five], [10, strings.ten]]);
+  el('owners').value = settings.owner_names;
+  el('timezone').value = settings.timezone;
+  el('currency').value = settings.default_currency;
+  el('days').value = settings.backfill_days;
+  el('interval').value = settings.poll_minutes;
+  el('gemini-enabled').checked = settings.gemini_enabled;
+  el('key-status').hidden = !state.hasGeminiKey;
+  el('bank-fields').replaceChildren();
+  bankInputs.clear();
+  state.banks.forEach(renderBank);
+  const warning = state.lastError || (state.installed && !state.timerInstalled ? strings.missingTimer : state.stale ? strings.stale : '');
+  el('watchdog').textContent = warning;
+  el('watchdog').hidden = !warning;
+  if (state.lastSuccess) {
+    const local = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: settings.timezone })
+      .format(new Date(state.lastSuccess));
+    el('last-run').textContent = strings.lastRun(local);
+  }
+  el('last-run').hidden = !state.lastSuccess;
+}
+
+function formValues() {
+  return {
+    owner_names: el('owners').value, timezone: el('timezone').value, default_currency: el('currency').value,
+    poll_minutes: el('interval').value, backfill_days: el('days').value,
+    gemini_enabled: el('gemini-enabled').checked, gemini_key: el('gemini-key').value,
+    banks: [...bankInputs].map(([id, { enabled, location, label }]) => ({
+      id, enabled: enabled.checked, mail_location: location.value, label_name: label.value,
+    })),
+  };
+}
+
+function renderPreview({ summary, days }) {
+  el('preview-window').textContent = strings.previewDays(days);
+  const list = el('results');
+  list.replaceChildren();
+  for (const [key, label] of Object.entries(strings.outcomes)) {
+    if (!summary.counts[key]) continue;
+    const row = document.createElement('ion-item');
+    const title = document.createElement('ion-label');
+    title.textContent = label;
+    const value = document.createElement('span');
+    value.slot = 'end';
+    value.className = 'count';
+    value.textContent = String(summary.counts[key]);
+    row.append(title, value);
+    list.append(row);
+  }
+  if (!list.childElementCount) {
+    const empty = document.createElement('p');
+    empty.textContent = strings.empty;
+    list.append(empty);
+  }
+  el('preview-limited').hidden = !summary.pending;
+}
+
+async function load() {
+  showError('');
+  visible('loading');
+  try {
+    renderState(await request('setupState'));
+    visible('configure');
+  } catch (error) {
+    el('loading').hidden = true;
+    showError(error, true);
+  }
+}
+
+el('retry').addEventListener('click', load);
+el('preview-button').addEventListener('click', async () => {
+  const form = formValues();
+  showError('');
+  visible('loading');
+  try {
+    const preview = await request('previewSetup', { form });
+    requested = { form, token: preview.token };
+    renderPreview(preview);
+    visible('preview');
+  } catch (error) {
+    visible('configure');
+    showError(error);
+  }
+});
+el('edit').addEventListener('click', () => {
+  requested = null;
+  showError('');
+  visible('configure');
+});
+el('install').addEventListener('click', async () => {
+  showError('');
+  visible('loading');
+  try {
+    await request('completeSetup', requested);
+    requested = null;
+    el('gemini-key').value = '';
+    visible('done');
+  } catch (error) {
+    visible('preview');
+    showError(error);
+  }
+});
+el('close').addEventListener('click', () => google.script.host.close());
+customElements.whenDefined('ion-input').then(load);
+</script>
