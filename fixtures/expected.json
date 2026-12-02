@@ -93,9 +93,10 @@
   "mandiri/m10-card-settlement.eml": {
     "bank": "mandiri",
     "subject": "Pembayaran Berhasil",
-    "outcome": "ignore",
+    "outcome": "review",
     "python_status": "ignored",
-    "note": "Credit-card settlement is not a new expense."
+    "payment_method": "transfer",
+    "note": "Send the parsed settlement candidate to Review."
   },
   "mandiri/m11-bill-postpaid.eml": {
     "bank": "mandiri",
@@ -307,8 +308,9 @@
   "mandiri/m33-card-settlement.eml": {
     "bank": "mandiri",
     "subject": "Pembayaran Berhasil",
-    "outcome": "ignore",
-    "python_status": "ignored"
+    "outcome": "review",
+    "python_status": "ignored",
+    "payment_method": "transfer"
   },
   "mandiri/m34-topup-emoney.eml": {
     "bank": "mandiri",
@@ -452,9 +454,9 @@
   "jenius/j12-card-payment-unknown-subject.eml": {
     "bank": "jenius",
     "subject": "Pembayaran Kartu Kredit Jenius Berhasil",
-    "outcome": "unmatched",
+    "outcome": "review",
     "python_status": "ignored",
-    "note": "Not a purchase; unknown subject is logged as unmatched."
+    "note": "Queue the settlement confirmation for review without a candidate."
   },
   "jenius/j13-en-qris-gmail.eml": {
     "bank": "jenius",

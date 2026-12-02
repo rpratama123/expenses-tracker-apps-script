@@ -3,11 +3,11 @@
   "files": [
     {
       "file": "mandiri.json",
-      "sha256": "fb159cc971a04ce3b19e7f41acc481f975e6ac089ebe38ce2601501c6e04585f"
+      "sha256": "4004e2c9e32856c92cc8d70795fd2d08cb2a3373c7249a200b017476a2529979"
     },
     {
       "file": "jenius.json",
-      "sha256": "ba7d3ae902c4201084e2401b7c3cfecbf13ff5edbc8a4d880048a21ef5dc21c8"
+      "sha256": "1983d4b1e88976a84fec1bea81ae4face7254cc7d0756cdb454995814c219135"
     },
     {
       "file": "keywords.json",

@@ -222,7 +222,7 @@ test('registry verifies raw file bytes, reuses a good cache, and applies a custo
   const get = (time) => Registry.getActiveRules(store, state.settings, { refresh: true, fetchAll, sha256: digest, now: time });
   const valid = get(begin);
   assert.match(valid.version, /^rules-v1@[0-9a-f]+$/);
-  assert.equal(valid.rules.length, 14);
+  assert.ok(valid.rules.some(({ id }) => id === 'jenius.card_settlement'));
   unavailable = true;
   state.custom.push({ enabled: true, rule_json: JSON.stringify({ ...valid.rules[0], detail: 'Custom failed payment.' }) },
     { enabled: true, rule_json: JSON.stringify({ ...valid.rules[1], minEngine: 'invalid' }) });
@@ -296,6 +296,26 @@ test('poller records authenticated outcomes, deduplicates retries, and skips a h
   assert.equal(app.invoke('pollMail()').ok, true);
   assert.equal(app.read('Expenses').length, 1);
   assert.equal(app.read('Ingestion').length, 7);
+});
+
+test('Mandiri and Jenius card settlements enter Review without creating expenses', () => {
+  const app = harness();
+  app.addMessage('mandiri-settlement', 'mandiri/m10-card-settlement.eml', 1000);
+  app.addMessage('jenius-settlement', 'jenius/j12-card-payment-unknown-subject.eml', 2000);
+  const form = app.form();
+  form.banks[1].enabled = true;
+  assert.equal(app.setup(form).counts.review, 2);
+  assert.equal(app.invoke('pollMail()').ok, true);
+  assert.equal(app.read('Expenses').length, 0);
+  const records = app.read('Ingestion');
+  assert.equal(records.length, 2);
+  assert.ok(records.every((record) => record.status === 'review'));
+  const reviews = app.read('Review');
+  const candidate = (bank) => JSON.parse(reviews.find((record) => record.bank === bank).candidate_json);
+  assert.equal(reviews.length, 2);
+  assert.equal(candidate('mandiri').payment_method, 'transfer');
+  assert.ok(candidate('mandiri').amount_minor > 0);
+  assert.deepEqual(candidate('jenius'), { source_ref: 'gmail:jenius-settlement' });
 });
 
 test('a ninety-day backfill follows page tokens across bounded runs', () => {

@@ -120,7 +120,8 @@ MANDIRI = [
     ("m10-card-settlement", "Pembayaran Berhasil",
      "Penyedia Jasa Kartu Kredit Mandiri ****7712 Tanggal 31 Jul 2026 Jam 09:33:15 WIB Nominal Pembayaran Rp 1.000.000,00 Biaya Transaksi Rp 0,00 Total Transaksi Rp 1.000.000,00 No. Referensi 1000000000000000010",
      wib(2026, 7, 31, 9, 33, 17),
-     dict(outcome="ignore", python_status="ignored", note="Credit-card settlement is not a new expense.")),
+     dict(outcome="review", python_status="ignored", payment_method="transfer",
+          note="Send the parsed settlement candidate to Review.")),
     ("m11-bill-postpaid", "Pembayaran Berhasil",
      "Penyedia Jasa PLN Postpaid ****5566 Tanggal 31 Jul 2026 Jam 10:33:15 WIB Nominal Pembayaran Rp 300.000,00 Biaya Transaksi Rp 2.500,00 Total Transaksi Rp 302.500,00 No. Referensi 1000000000000000011",
      wib(2026, 7, 31, 10, 33, 17),
@@ -243,7 +244,7 @@ JENIUS = [
     ("j12-card-payment-unknown-subject", "Pembayaran Kartu Kredit Jenius Berhasil",
      "Pembayaran tagihan kartu kredit kamu berhasil.",
      wib(2026, 10, 25, 10, 0, 0),
-     dict(outcome="unmatched", python_status="ignored", note="Not a purchase; unknown subject is logged as unmatched.")),
+     dict(outcome="review", python_status="ignored", note="Queue the settlement confirmation for review without a candidate.")),
 ]
 
 

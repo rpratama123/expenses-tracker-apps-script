@@ -67,7 +67,7 @@ Each bank email layout becomes one JSON rule; the engine in the script is fixed 
 
 **Rules of the registry**
 
-- **Outcomes** are `expense`, `ignore` (failed payments, most e-wallet top-ups, card settlement, self-transfers, refunds) or `review` (transfers to people, GoPay top-ups, unknown funding source, loans, cancellations). A known subject whose pattern fails goes to Review. Mail from a bank sender with an unknown subject (promos, OTPs) is logged in Ingestion as `unmatched` and counted on the dashboard's parser-health card, not pushed into Review.
+- **Outcomes** are `expense`, `ignore` (failed payments, most e-wallet top-ups, self-transfers, refunds) or `review` (transfers to people, GoPay top-ups, card settlements, unknown funding source, loans, cancellations). A known subject whose pattern fails also goes to Review. An unknown subject from a verified bank sender is logged as `unmatched` and counted on the parser-health card.
 - **Mail source** is not part of a rule. Each bank row in the Banks tab says where its mail sits: `any`, `inbox` or `label` plus a label name. The poller builds the Gmail query from the rule's sender addresses and that setting, e.g. `from:(noreply.livin@bankmandiri.co.id) label:Mandiri after:1764300000`.
 - **Transforms** are a short list built into the engine: `amount_id` (Rp 16.000,00), `amount_en` (IDR 13,000.00), `date_id_month` (5 Okt 2026), `date_dmy` (28/11/2026 08:30:00), `strip_masked_suffix`, `strip_phone_suffix`, `split_recipient`, `trim`. A rule needing a new transform sets a higher `minEngine`; older installs skip it and show "update available".
 - **Owner names** replace the hard-coded account-holder name in today's parser. The user enters their name(s) in Setup; `is_owner` checks against them for self-transfers and debit funding.
@@ -269,7 +269,7 @@ The existing Python parser is the behavior reference. The tables below define th
 | --- | --- | --- |
 | Pembayaran Tidak Berhasil | ignore | Failed payment. |
 | Pembayaran Berhasil! | expense or review | QRIS / merchant payment. Merchant = text after "Penerima"; date "Tanggal 5 Okt 2026 Jam 08:30:00 WIB"; amount = "Nominal Transaksi" (Rp or IDR), not the total with fee; reference = "No. Referensi"; optional "No. Ref. QRIS" goes to the note. Method from "Sumber Dana": contains "Kartu Kredit" → `qris_credit`; an owner name followed by a masked number (∗∗∗∗1234) → `qris_debit`; anything else → review. |
-| Pembayaran Berhasil | expense, ignore or review | Bill payment. Merchant = "Penyedia Jasa" minus masked suffix. Amount = "Total Transaksi" (fee included); note keeps principal and fee; method `transfer`. Merchant contains "kartu kredit" or "credit card" → ignore (card settlement). Contains pinjaman, loan, finance or cicilan → review. |
+| Pembayaran Berhasil | expense or review | Bill payment. Merchant is "Penyedia Jasa" with the masked suffix removed. Use "Total Transaksi" with the fee included and keep the principal and fee in the note. Method is `transfer`. Send card settlements ("kartu kredit" or "credit card") and loan or installment payments ("pinjaman", "loan", "finance", or "cicilan") to Review. |
 | Top-up Berhasil | expense, ignore or review | "Penyedia Jasa" contains "PLN Prabayar" → expense, amount = Total Transaksi, category utilities, method transfer. GoPay → review because the recipient could be someone else, with Total Transaksi, category other, and method transfer. Contains ovo, shopeepay, dana, linkaja, e-money, flazz, brizzi or tapcash → ignore (stored value). Anything else → review. |
 | Top-up e-money Berhasil | ignore | Stored value. |
 | Transfer dengan BI Fast Berhasil, Transfer Online Berhasil | ignore or review | Recipient block after "Penerima"; amounts "Nominal Transfer", "Biaya Transfer", "Total Transaksi"; reference after "No. Referensi" (optionally "BI Fast"). Recipient is an owner name → ignore (self-transfer). Otherwise review with candidate: amount = total, category other, merchant = recipient name. |
@@ -286,6 +286,7 @@ The recipient block has four layouts that `split_recipient` must handle: "NAME B
 | Transaksi Kartu Kredit d-Card; Notifikasi Transaksi Kartu Kredit Jenius; Credit Card Transaction Notification | expense | Method `credit_card`. |
 | contains "pengembalian dana" or "refund" | ignore | Refund. |
 | contains "berhasil dibatalkan" or "cancel" | review | Cancelled card transaction; no candidate. |
+| Pembayaran Kartu Kredit Jenius Berhasil | review | Credit card settlement confirmation. The notification has no candidate details. |
 | anything else | unmatched |  |
 
 Jenius fields: Indonesian "Merchant: … Tanggal & waktu transaksi: … Total Transaksi: Rp 16.000,00"; English "Merchant: … Transaction date & time: … Total: IDR 13,000.00". Dates come as "28/11/2026 08:30:00" or "5 OCT 2026 08:30:00", optionally with " WIB". Strip a trailing phone number and country code from the merchant ("SHOP NAME +6281234567 ID" → "SHOP NAME"). "Rp" means IDR; other ISO codes keep their code ("SGD 1,38" = 1.38); a currency not in Settings goes to review. Bank reference = the email's Message-ID header.

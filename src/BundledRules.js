@@ -5,11 +5,11 @@ const BundledRules = {
     "files": [
       {
         "file": "mandiri.json",
-        "sha256": "fb159cc971a04ce3b19e7f41acc481f975e6ac089ebe38ce2601501c6e04585f"
+        "sha256": "4004e2c9e32856c92cc8d70795fd2d08cb2a3373c7249a200b017476a2529979"
       },
       {
         "file": "jenius.json",
-        "sha256": "ba7d3ae902c4201084e2401b7c3cfecbf13ff5edbc8a4d880048a21ef5dc21c8"
+        "sha256": "1983d4b1e88976a84fec1bea81ae4face7254cc7d0756cdb454995814c219135"
       },
       {
         "file": "keywords.json",
@@ -223,7 +223,7 @@ const BundledRules = {
       },
       {
         "id": "mandiri.bill_payment",
-        "version": 1,
+        "version": 2,
         "minEngine": "1.0",
         "bank": "mandiri",
         "match": {"from": ["noreply.livin@bankmandiri.co.id"], "subject": ["Pembayaran Berhasil"]},
@@ -254,7 +254,7 @@ const BundledRules = {
         "decisions": [
           {
             "if": {"field": "merchant", "contains": ["kartu kredit", "credit card"]},
-            "then": {"outcome": "ignore", "detail": "Credit card settlement."}
+            "then": {"outcome": "review", "detail": "Credit card settlement. Check how to handle this payment."}
           },
           {
             "if": {"field": "merchant", "contains": ["pinjaman", "loan", "finance", "cicilan"]},
@@ -440,6 +440,15 @@ const BundledRules = {
         "match": {"from": ["jenius_noreply@smbci.com"], "subject_contains": ["berhasil dibatalkan", "cancel"]},
         "outcome": "review",
         "detail": "Cancelled card transaction. Check for an existing expense."
+      },
+      {
+        "id": "jenius.card_settlement",
+        "version": 1,
+        "minEngine": "1.0",
+        "bank": "jenius",
+        "match": {"from": ["jenius_noreply@smbci.com"], "subject": ["Pembayaran Kartu Kredit Jenius Berhasil"]},
+        "outcome": "review",
+        "detail": "Credit card settlement. Check how to handle this payment."
       },
       {
         "id": "jenius.qris_credit_id",
