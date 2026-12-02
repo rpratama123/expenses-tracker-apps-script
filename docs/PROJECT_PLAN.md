@@ -286,7 +286,7 @@ The recipient block has four layouts that `split_recipient` must handle: "NAME B
 | Transaksi Kartu Kredit d-Card; Notifikasi Transaksi Kartu Kredit Jenius; Credit Card Transaction Notification | expense | Method `credit_card`. |
 | contains "pengembalian dana" or "refund" | ignore | Refund. |
 | contains "berhasil dibatalkan" or "cancel" | review | Cancelled card transaction; no candidate. |
-| Pembayaran Kartu Kredit Jenius Berhasil | review | Credit card settlement confirmation. The notification has no candidate details. |
+| Pembayaran Kartu Kredit Jenius Berhasil or You Just Paid Your Jenius Credit Card Bills | review | Credit card settlement confirmation. Queue the notice without a pre-filled expense candidate. |
 | anything else | unmatched |  |
 
 Jenius fields: Indonesian "Merchant: … Tanggal & waktu transaksi: … Total Transaksi: Rp 16.000,00"; English "Merchant: … Transaction date & time: … Total: IDR 13,000.00". Dates come as "28/11/2026 08:30:00" or "5 OCT 2026 08:30:00", optionally with " WIB". Strip a trailing phone number and country code from the merchant ("SHOP NAME +6281234567 ID" → "SHOP NAME"). "Rp" means IDR; other ISO codes keep their code ("SGD 1,38" = 1.38); a currency not in Settings goes to review. Bank reference = the email's Message-ID header.

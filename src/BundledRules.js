@@ -9,7 +9,7 @@ const BundledRules = {
       },
       {
         "file": "jenius.json",
-        "sha256": "1983d4b1e88976a84fec1bea81ae4face7254cc7d0756cdb454995814c219135"
+        "sha256": "51d61c04f871ea8191738d09c4ed24f8eb2344a78a6f6e33c3fcd1bf0eb4e912"
       },
       {
         "file": "keywords.json",
@@ -443,10 +443,13 @@ const BundledRules = {
       },
       {
         "id": "jenius.card_settlement",
-        "version": 1,
+        "version": 2,
         "minEngine": "1.0",
         "bank": "jenius",
-        "match": {"from": ["jenius_noreply@smbci.com"], "subject": ["Pembayaran Kartu Kredit Jenius Berhasil"]},
+        "match": {
+          "from": ["jenius_noreply@smbci.com"],
+          "subject": ["Pembayaran Kartu Kredit Jenius Berhasil", "You Just Paid Your Jenius Credit Card Bills"]
+        },
         "outcome": "review",
         "detail": "Credit card settlement. Check how to handle this payment."
       },
