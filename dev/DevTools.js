@@ -38,6 +38,34 @@ function requestDevSheetChecks_() {
   PropertiesService.getScriptProperties().setProperty('dev_sheet_check_requested', DevFixtures.buildId);
 }
 
+function devClassifierCheck_(key, settings) {
+  const categories = ['food_drink', 'other'];
+  const rules = { prefix_defaults: {}, keywords: [{ category: 'food_drink', contains: ['coffee'] }] };
+  const sample = { merchant: 'Example Coffee Shop', amount_minor: 300, currency: 'USD', payment_method: 'credit_card' };
+  const rows = [];
+  const store = { rows: () => [...rows], add: (_table, records) => { rows.push(...records); return records; } };
+  const fallbackSettings = { ...settings, gemini_enabled: 'true', gemini_model: 'gemini-example-flash-lite',
+    max_ai_calls_per_run: 20, min_confidence: 0.65 };
+  const unavailable = () => ({ getResponseCode: () => 403 });
+  const rejected = Classifier.create(store, { settings: fallbackSettings, key: 'synthetic-key', rules, categories, fetch: unavailable });
+  const missing = Classifier.create(store, { settings: fallbackSettings, key: '', rules, categories });
+  if (rejected.classify([sample])[0].source !== 'keyword' || missing.classify([sample])[0].source !== 'keyword' || rows.length) {
+    return { ok: false, detail: 'Classification fallback failed.' };
+  }
+  if (!key) return { ok: true, detail: 'Classification fallback verified.' };
+  const available = Classifier.listModels(key);
+  if (!available.models?.length) return { ok: false, detail: available.error ?? 'Gemini model discovery failed.' };
+  const model = available.models.find(({ id }) => id === settings.gemini_model)?.id ?? available.models[0].id;
+  const config = { settings: { ...fallbackSettings, gemini_model: model }, key, rules, categories };
+  const first = Classifier.create(store, config).classify([sample])[0];
+  let repeatCalls = 0;
+  const saved = Classifier.create(store, { ...config, fetch: () => { repeatCalls++; return unavailable(); } })
+    .classify([sample])[0];
+  const ok = first.source === 'model' && saved.category === first.category && saved.source === 'model' && repeatCalls === 0;
+  return { ok, detail: ok ? { classified: rows.length, repeatedRequests: repeatCalls } :
+    'Gemini did not save and reuse a validated category.' };
+}
+
 function captureDevSheetChecks_(store, settings) {
   const checks = [];
   const check = (name, work, failure) => {
@@ -68,12 +96,8 @@ function captureDevSheetChecks_(store, settings) {
     const result = Poller.dryRun(Poller.enabledBanks(store), settings, active, until - 7 * Poller.dayMs, until);
     return { ok: result.errors === 0, detail: result };
   }, 'Gmail dry run failed. Check bank labels and Gmail permission.');
-  if (PropertiesService.getUserProperties().getProperty('GEMINI_API_KEY')) {
-    check('gemini', () => {
-      const result = phase0CheckGemini_();
-      return { ok: result.ok, detail: result.ok ? 'Response schema verified.' : 'Gemini check failed.' };
-    }, 'Gemini check failed.');
-  }
+  const key = PropertiesService.getUserProperties().getProperty('GEMINI_API_KEY');
+  check('classification', () => devClassifierCheck_(key, settings), 'Classification check failed.');
   const properties = PropertiesService.getScriptProperties();
   properties.setProperty('dev_sheet_check_report', JSON.stringify({ buildId: DevFixtures.buildId, at: Date.now(), checks }));
   properties.deleteProperty('dev_sheet_check_requested');

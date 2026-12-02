@@ -74,7 +74,7 @@ function renderBank(bank) {
 function renderState(state) {
   const settings = state.settings;
   const inputs = { owners: 'owners', timezone: 'timezone', currency: 'currency',
-    days: 'days', interval: 'interval', 'gemini-key': 'geminiKey' };
+    days: 'days', interval: 'interval', 'gemini-key': 'geminiKey', 'gemini-model': 'geminiModel' };
   for (const [id, key] of Object.entries(inputs)) el(id).label = strings[key];
   options(el('currency'), state.currencies.map(({ id, label }) => [id, label]));
   options(el('interval'), [[5, strings.five], [10, strings.ten]]);
@@ -84,6 +84,13 @@ function renderState(state) {
   el('days').value = settings.backfill_days;
   el('interval').value = settings.poll_minutes;
   el('gemini-enabled').checked = settings.gemini_enabled;
+  el('gemini-controls').hidden = !settings.gemini_enabled;
+  if (settings.gemini_model) {
+    options(el('gemini-model'), [[settings.gemini_model, settings.gemini_model]]);
+    el('gemini-model').value = settings.gemini_model;
+    el('gemini-model').hidden = false;
+  }
+  el('key-status').textContent = state.geminiKeySuffix ? strings.keyEnding(state.geminiKeySuffix) : strings.keyStored;
   el('key-status').hidden = !state.hasGeminiKey;
   el('bank-fields').replaceChildren();
   bankInputs.clear();
@@ -100,15 +107,53 @@ function renderState(state) {
 }
 
 function formValues() {
+  const geminiEnabled = el('gemini-enabled').checked;
   return {
     owner_names: el('owners').value, timezone: el('timezone').value, default_currency: el('currency').value,
     poll_minutes: el('interval').value, backfill_days: el('days').value,
-    gemini_enabled: el('gemini-enabled').checked, gemini_key: el('gemini-key').value,
+    gemini_enabled: geminiEnabled, gemini_model: el('gemini-model').value ?? '',
+    gemini_key: geminiEnabled ? el('gemini-key').value : '',
     banks: [...bankInputs].map(([id, { enabled, location, label }]) => ({
       id, enabled: enabled.checked, mail_location: location.value, label_name: label.value,
     })),
   };
 }
+
+function geminiStatus(message, error = false) {
+  const status = el('gemini-status');
+  status.textContent = message;
+  status.hidden = !message;
+  status.classList.toggle('error', error);
+}
+
+el('gemini-enabled').addEventListener('ionChange', () => {
+  el('gemini-controls').hidden = !el('gemini-enabled').checked;
+});
+el('gemini-key').addEventListener('ionInput', () => {
+  const models = el('gemini-model');
+  models.value = '';
+  models.hidden = true;
+  geminiStatus('');
+});
+el('gemini-test').addEventListener('click', async () => {
+  const key = el('gemini-key').value ?? '';
+  const models = el('gemini-model');
+  el('gemini-test').disabled = true;
+  geminiStatus(strings.checkingGemini);
+  try {
+    const result = await request('testGeminiKey', { key });
+    if (key !== (el('gemini-key').value ?? '')) return;
+    const selected = models.value;
+    options(models, result.models.map(({ id, label }) => [id, label]));
+    models.value = result.models.some(({ id }) => id === selected) ? selected : result.models[0].id;
+    models.hidden = false;
+    geminiStatus(strings.geminiReady);
+  } catch (error) {
+    if (key === (el('gemini-key').value ?? '')) geminiStatus(error, true);
+  } finally {
+    el('gemini-test').disabled = false;
+  }
+});
 
 function renderPreview({ summary, days }) {
   el('preview-window').textContent = strings.previewDays(days);

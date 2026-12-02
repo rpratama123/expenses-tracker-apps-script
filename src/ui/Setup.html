@@ -41,8 +41,14 @@
             <section>
               <h2 data-copy="gemini"></h2>
               <ion-checkbox id="gemini-enabled" data-copy="enableGemini"></ion-checkbox>
-              <ion-input id="gemini-key" label-placement="stacked" type="password" maxlength="250"></ion-input>
-              <p id="key-status" class="secondary" hidden data-copy="keyStored"></p>
+              <div id="gemini-controls" hidden>
+                <p class="secondary" data-copy="geminiDisclosure"></p>
+                <ion-input id="gemini-key" label-placement="stacked" type="password" maxlength="250" autocomplete="off"></ion-input>
+                <p id="key-status" class="secondary" hidden></p>
+                <ion-button id="gemini-test" fill="clear" data-copy="testGemini"></ion-button>
+                <p id="gemini-status" class="secondary" role="status" hidden></p>
+                <ion-select id="gemini-model" label-placement="stacked" interface="popover" hidden></ion-select>
+              </div>
             </section>
             <ion-button expand="block" id="preview-button" data-copy="preview"></ion-button>
           </section>

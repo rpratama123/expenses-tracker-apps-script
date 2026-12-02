@@ -60,11 +60,13 @@ function getSetupState_() {
         owner_names: settings.owner_names, timezone: settings.timezone, default_currency: settings.default_currency,
         poll_minutes: Number(settings.poll_minutes), backfill_days: Number(settings.backfill_days),
         gemini_enabled: settings.gemini_enabled === 'true',
+        gemini_model: Classifier.modelName(settings.gemini_model),
       },
       banks: banks.map(({ id, label, enabled, mail_location, label_name }) =>
         ({ id, label, enabled: String(enabled).toLowerCase() === 'true', mail_location, label_name })),
       currencies: Object.entries(Defaults.currencies).map(([id, { label }]) => ({ id, label })),
       hasGeminiKey: Boolean(gemini),
+      geminiKeySuffix: gemini.length > 4 ? gemini.slice(-4) : '',
       installed, timerInstalled,
       lastSuccess: settings.last_poll_ok_at ?? '',
       lastError: settings.last_poll_error ?? '',
@@ -73,7 +75,35 @@ function getSetupState_() {
   });
 }
 
-function validateSetup_(form, existingBanks, hasKey) {
+function geminiKey_(input) {
+  const key = typeof input === 'string' ? input.trim() : '';
+  if (key.length > 250 || /\s/.test(key)) throw setupError_('Enter a valid Gemini API key.');
+  return key;
+}
+
+function setupDigest_(value) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value)
+    .map((byte) => (byte & 255).toString(16).padStart(2, '0')).join('');
+}
+
+function testGeminiKey_(input) {
+  Store.requireOwner(Store.boundSheet());
+  const key = geminiKey_(input) || PropertiesService.getUserProperties().getProperty('GEMINI_API_KEY');
+  if (!key) throw setupError_('Enter a Gemini API key.');
+  let result;
+  try {
+    result = Classifier.listModels(key);
+  } catch (_) {
+    throw setupError_('Could not reach Gemini. Try again.');
+  }
+  if (result.error) throw setupError_(result.error);
+  CacheService.getUserCache().put('expense_gemini_models', JSON.stringify({
+    keyHash: setupDigest_(key), ids: result.models.map(({ id }) => id),
+  }), 900);
+  return { models: result.models };
+}
+
+function validateSetup_(form, existingBanks, current, savedKey) {
   if (!form || typeof form !== 'object') throw setupError_('Fill in the setup fields.');
   const owners = String(form.owner_names ?? '').split(',').map((name) => name.trim()).filter(Boolean);
   if (!owners.length || owners.length > 20 || owners.some((name) => name.length > 120)) {
@@ -116,26 +146,34 @@ function validateSetup_(form, existingBanks, hasKey) {
   });
   if (!banks.some((bank) => bank.enabled)) throw setupError_('Enable at least one bank.');
 
-  const key = String(form.gemini_key ?? '').trim();
-  if (key.length > 250 || /\s/.test(key)) throw setupError_('Enter a valid Gemini API key.');
-  if (form.gemini_enabled === true && !key && !hasKey) throw setupError_('Enter a key to enable Gemini.');
+  const key = geminiKey_(form.gemini_key);
+  const enabled = form.gemini_enabled === true;
+  const savedModel = Classifier.modelName(current.gemini_model);
+  const model = enabled ? Classifier.modelName(form.gemini_model) : savedModel;
+  if (enabled) {
+    const effectiveKey = key || savedKey;
+    if (!effectiveKey) throw setupError_('Enter a key to enable Gemini.');
+    const tested = JSON.parse(CacheService.getUserCache().get('expense_gemini_models') ?? 'null');
+    const alreadySaved = model && model === savedModel && (!key || key === savedKey);
+    if (!alreadySaved && (!model || tested?.keyHash !== setupDigest_(effectiveKey) || !tested.ids.includes(model))) {
+      throw setupError_('Test the Gemini key and select an available model.');
+    }
+  }
   return { settings: {
     owner_names: owners.join(', '), timezone, default_currency: defaultCurrency, poll_minutes: minutes,
-    backfill_days: backfill, gemini_enabled: form.gemini_enabled === true,
+    backfill_days: backfill, gemini_enabled: enabled, gemini_model: model,
   }, banks, key };
 }
 
 function setupFingerprint_(config) {
-  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify({
-    settings: config.settings, banks: config.banks,
-  })).map((byte) => (byte & 255).toString(16).padStart(2, '0')).join('');
+  return setupDigest_(JSON.stringify({ settings: config.settings, banks: config.banks, key: config.key }));
 }
 
 function previewSetup_(form) {
   const userProperties = PropertiesService.getUserProperties();
-  const hasKey = Boolean(userProperties.getProperty('GEMINI_API_KEY'));
+  const savedKey = userProperties.getProperty('GEMINI_API_KEY');
   const { config, active } = setupRead_((store, version, settings, existingBanks) => ({
-    config: validateSetup_(form, existingBanks, hasKey),
+    config: validateSetup_(form, existingBanks, settings, savedKey),
     active: Registry.getActiveRules(version ? store : null, settings),
   }));
   const days = config.settings.backfill_days || 7;
@@ -171,7 +209,7 @@ function completeSetup_(form, token) {
   const userProperties = PropertiesService.getUserProperties();
   const cache = CacheService.getUserCache();
   return setupRead_((store, version, current, existingBanks) => {
-    const config = validateSetup_(form, existingBanks, Boolean(userProperties.getProperty('GEMINI_API_KEY')));
+    const config = validateSetup_(form, existingBanks, current, userProperties.getProperty('GEMINI_API_KEY'));
     const preview = JSON.parse(cache.get('expense_setup_preview') ?? 'null');
     if (!preview || token !== preview.token || setupFingerprint_(config) !== preview.fingerprint) {
       throw setupError_('Preview the current choices before starting import.');
