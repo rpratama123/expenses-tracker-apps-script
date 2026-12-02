@@ -18,6 +18,18 @@
     "detail": "Cancelled card transaction. Check for an existing expense."
   },
   {
+    "id": "jenius.card_settlement",
+    "version": 2,
+    "minEngine": "1.0",
+    "bank": "jenius",
+    "match": {
+      "from": ["jenius_noreply@smbci.com"],
+      "subject": ["Pembayaran Kartu Kredit Jenius Berhasil", "You Just Paid Your Jenius Credit Card Bills"]
+    },
+    "outcome": "review",
+    "detail": "Credit card settlement. Check how to handle this payment."
+  },
+  {
     "id": "jenius.qris_credit_id",
     "version": 1,
     "minEngine": "1.0",

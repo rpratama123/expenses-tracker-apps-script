@@ -1,0 +1,21 @@
+<script>
+const strings = {
+  retry: 'Retry', general: 'General', banks: 'Banks', import: 'Import', gemini: 'Gemini',
+  enableGemini: 'Enable optional Gemini categorization', keyStored: 'A Gemini key is saved.',
+  preview: 'Preview import', previewHeading: 'Import preview', start: 'Start automatic import',
+  edit: 'Edit settings', done: 'Setup complete', timerReady: 'Automatic import is scheduled.', close: 'Close',
+  owners: 'Owner names, separated by commas', timezone: 'Time zone', currency: 'Default currency',
+  days: 'Days of history to import', interval: 'Check Gmail every', geminiKey: 'Gemini API key',
+  enabled: 'Import alerts', mailLocation: 'Mail location', labelName: 'Gmail label name',
+  any: 'Anywhere', inbox: 'Inbox', label: 'Named label', five: '5 minutes', ten: '10 minutes',
+  empty: 'No bank alerts matched this preview.', limited: 'The preview shows a sample of matching messages.',
+  missingTimer: 'The import timer is missing. Use Expenses → Reinstall import timer.',
+  stale: 'The last successful import was over an hour ago. Use Expenses → Run import now.',
+  requestError: 'Could not reach Apps Script. Check your Google permissions and try again.',
+  previewDays: (days) => 'Preview of the last ' + days + ' days.',
+  lastRun: (at) => 'Last successful import ' + at,
+  outcomes: {
+    expense: 'Potential expenses', review: 'Needs review', ignore: 'Ignored', unmatched: 'Unknown template', unverified: 'Unverified sender',
+  },
+};
+</script>

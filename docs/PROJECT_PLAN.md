@@ -67,7 +67,7 @@ Each bank email layout becomes one JSON rule; the engine in the script is fixed 
 
 **Rules of the registry**
 
-- **Outcomes** are `expense`, `ignore` (failed payments, most e-wallet top-ups, card settlement, self-transfers, refunds) or `review` (transfers to people, GoPay top-ups, unknown funding source, loans, cancellations). A known subject whose pattern fails goes to Review. Mail from a bank sender with an unknown subject (promos, OTPs) is logged in Ingestion as `unmatched` and counted on the dashboard's parser-health card, not pushed into Review.
+- **Outcomes** are `expense`, `ignore` (failed payments, most e-wallet top-ups, self-transfers, refunds) or `review` (transfers to people, GoPay top-ups, card settlements, unknown funding source, loans, cancellations). A known subject whose pattern fails also goes to Review. An unknown subject from a verified bank sender is logged as `unmatched` and counted on the parser-health card.
 - **Mail source** is not part of a rule. Each bank row in the Banks tab says where its mail sits: `any`, `inbox` or `label` plus a label name. The poller builds the Gmail query from the rule's sender addresses and that setting, e.g. `from:(noreply.livin@bankmandiri.co.id) label:Mandiri after:1764300000`.
 - **Transforms** are a short list built into the engine: `amount_id` (Rp 16.000,00), `amount_en` (IDR 13,000.00), `date_id_month` (5 Okt 2026), `date_dmy` (28/11/2026 08:30:00), `strip_masked_suffix`, `strip_phone_suffix`, `split_recipient`, `trim`. A rule needing a new transform sets a higher `minEngine`; older installs skip it and show "update available".
 - **Owner names** replace the hard-coded account-holder name in today's parser. The user enters their name(s) in Setup; `is_owner` checks against them for self-transfers and debit funding.
@@ -159,7 +159,7 @@ Six phases, about 18–24 focused days for one developer; v1.0 ships at the end 
    - Exit: `npm test` passes every fixture with the expected outcome, amount, method and merchant.
    - Use the available Jenius Gmail sample for real-mail coverage. The anonymized Outlook drafts can verify message layouts with synthetic authentication in tests. Add more direct Gmail samples as they arrive.
 3. **Phase 2 — Storage, poller, registry (4–5 days).** Sheet schema, Setup wizard, timer trigger with lock, per-bank mail location, three-step dedupe, Review queue, rule fetch with hash check, cache and fallback; sender verification, formula-safe writes, resumable polling, watchdog and schema migrations.
-   - Exit: a week of real mail imports with zero duplicates; every known-subject parse failure is in Review; a 90-day backfill finishes across several runs; a test email with a forged sender is marked unverified and not imported.
+   - Phase 2 exits when the owner confirms that the live import comparison has enough data and found zero duplicates. Aim for a few days of Mandiri and Jenius imports. Every known-subject parse failure must land in Review. The 90-day backfill must finish across several runs. A forged-sender test email must be marked `unverified` without creating an expense.
 4. **Phase 3 — Classification (2 days).** MerchantRules lookup, optional Gemini with an enum schema of category ids, threshold 0.65, saved results, keyword fallback, at most 20 calls per run.
    - Exit: with the key removed or invalid, imports still succeed with a keyword or Other category; a merchant classified once never calls Gemini again.
 5. **Phase 4 — Dashboard, manual entry, mobile polish (6–8 days).** One `api()` dispatcher with a single bootstrap call on open; summary, charts, filters, list, edit, Review screen, manual form, settings; the mobile items in Features.
@@ -175,7 +175,7 @@ Codex can't sign in to Google, approve permissions or use your phone, so each ph
 | --- | --- |
 | 0 | Install Node and clasp, then do the one-time dev setup in "Development and testing loop" (test Sheet, Cloud project, OAuth client, `clasp login`, script ID for Codex). Create a Gemini key in Google AI Studio. Open the test web app on your phone and report what you see. |
 | 1 | Create the public GitHub repo. Export 3–5 real emails per email type from Gmail (Show original ▸ Download), run `npm run anonymize` on them, and check the output before Codex commits it. |
-| 2 | Run Setup in the test Sheet and approve Google's permission screen. For one week, compare imported expenses against your bank apps and report misses. |
+| 2 | Run Setup in the test Sheet and approve Google's permission screen. Compare imported expenses against your bank apps for a few days. Report misses or duplicates and confirm when you have enough comparison data. |
 | 3 | Paste the Gemini key in Settings and check the categories it picks. |
 | 4 | Use the dashboard on your phone for daily expenses; review the screenshot set Codex produces. |
 | 5 | Make the template Sheet from a clean install, share it as "anyone with the link can view", and put its copy link in the README. Ask one other person to install from the README alone, then tag v1.0. |
@@ -269,7 +269,7 @@ The existing Python parser is the behavior reference. The tables below define th
 | --- | --- | --- |
 | Pembayaran Tidak Berhasil | ignore | Failed payment. |
 | Pembayaran Berhasil! | expense or review | QRIS / merchant payment. Merchant = text after "Penerima"; date "Tanggal 5 Okt 2026 Jam 08:30:00 WIB"; amount = "Nominal Transaksi" (Rp or IDR), not the total with fee; reference = "No. Referensi"; optional "No. Ref. QRIS" goes to the note. Method from "Sumber Dana": contains "Kartu Kredit" → `qris_credit`; an owner name followed by a masked number (∗∗∗∗1234) → `qris_debit`; anything else → review. |
-| Pembayaran Berhasil | expense, ignore or review | Bill payment. Merchant = "Penyedia Jasa" minus masked suffix. Amount = "Total Transaksi" (fee included); note keeps principal and fee; method `transfer`. Merchant contains "kartu kredit" or "credit card" → ignore (card settlement). Contains pinjaman, loan, finance or cicilan → review. |
+| Pembayaran Berhasil | expense or review | Bill payment. Merchant is "Penyedia Jasa" with the masked suffix removed. Use "Total Transaksi" with the fee included and keep the principal and fee in the note. Method is `transfer`. Send card settlements ("kartu kredit" or "credit card") and loan or installment payments ("pinjaman", "loan", "finance", or "cicilan") to Review. |
 | Top-up Berhasil | expense, ignore or review | "Penyedia Jasa" contains "PLN Prabayar" → expense, amount = Total Transaksi, category utilities, method transfer. GoPay → review because the recipient could be someone else, with Total Transaksi, category other, and method transfer. Contains ovo, shopeepay, dana, linkaja, e-money, flazz, brizzi or tapcash → ignore (stored value). Anything else → review. |
 | Top-up e-money Berhasil | ignore | Stored value. |
 | Transfer dengan BI Fast Berhasil, Transfer Online Berhasil | ignore or review | Recipient block after "Penerima"; amounts "Nominal Transfer", "Biaya Transfer", "Total Transaksi"; reference after "No. Referensi" (optionally "BI Fast"). Recipient is an owner name → ignore (self-transfer). Otherwise review with candidate: amount = total, category other, merchant = recipient name. |
@@ -286,6 +286,7 @@ The recipient block has four layouts that `split_recipient` must handle: "NAME B
 | Transaksi Kartu Kredit d-Card; Notifikasi Transaksi Kartu Kredit Jenius; Credit Card Transaction Notification | expense | Method `credit_card`. |
 | contains "pengembalian dana" or "refund" | ignore | Refund. |
 | contains "berhasil dibatalkan" or "cancel" | review | Cancelled card transaction; no candidate. |
+| Pembayaran Kartu Kredit Jenius Berhasil or You Just Paid Your Jenius Credit Card Bills | review | Credit card settlement confirmation. Queue the notice without a pre-filled expense candidate. |
 | anything else | unmatched |  |
 
 Jenius fields: Indonesian "Merchant: … Tanggal & waktu transaksi: … Total Transaksi: Rp 16.000,00"; English "Merchant: … Transaction date & time: … Total: IDR 13,000.00". Dates come as "28/11/2026 08:30:00" or "5 OCT 2026 08:30:00", optionally with " WIB". Strip a trailing phone number and country code from the merchant ("SHOP NAME +6281234567 ID" → "SHOP NAME"). "Rp" means IDR; other ISO codes keep their code ("SGD 1,38" = 1.38); a currency not in Settings goes to review. Bank reference = the email's Message-ID header.

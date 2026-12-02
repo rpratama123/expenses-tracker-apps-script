@@ -40,6 +40,15 @@ test('Mandiri still ignores OVO top-ups as stored value', () => {
   assert.equal(result.detail, 'Stored-value top-up.');
 });
 
+test('the English Jenius settlement subject is sent to Review', () => {
+  const { message } = fixtures.find(({ name }) => name.includes('j12-card-payment'));
+  const result = RuleEngine.parseEmail({ ...message, subject: 'You Just Paid Your Jenius Credit Card Bills' },
+    bankRules, testContext);
+  assert.equal(result.outcome, 'review');
+  assert.equal(result.ruleId, 'jenius.card_settlement');
+  assert.deepEqual(result.fields, {});
+});
+
 test('HTML alternatives can supply fields omitted from plain text', () => {
   const { message } = fixtures.find(({ name }) => name.includes('m01-'));
   const result = RuleEngine.parseEmail({ ...message, text: 'Penerima unknown' }, bankRules, testContext);
