@@ -13,11 +13,13 @@
     "anonymize": "python3 tools/anonymize.py",
     "build:dev": "node dev/build-dev.mjs",
     "push:dev": "node dev/build-dev.mjs --push",
-    "rules:index": "node dev/rule-index.mjs --write"
+    "rules:index": "node dev/rule-index.mjs --write",
+    "screenshots": "node dev/setup-screenshots.mjs"
   },
   "devDependencies": {
     "acorn": "8.19.0",
     "ajv": "8.20.0",
+    "playwright": "1.65.2",
     "recheck": "4.6.2"
   }
 }

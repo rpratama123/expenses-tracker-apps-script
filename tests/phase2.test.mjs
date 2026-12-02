@@ -3,8 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
+import Classifier from '../src/Classifier.js';
 import Registry from '../src/Registry.js';
-import { loadFixtures } from '../dev/fixtures.mjs';
+import { classifierRules, loadFixtures } from '../dev/fixtures.mjs';
 import { bundledSource, bundlePath, readIndex } from '../dev/rule-index.mjs';
 
 const source = (file) => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
@@ -59,10 +60,25 @@ function properties() {
   };
 }
 
+const geminiModels = [
+  { name: 'models/gemini-3.8-flash-lite-tts', displayName: 'Gemini TTS', supportedGenerationMethods: ['generateContent'] },
+  { name: 'models/gemini-3.1-flash-lite', displayName: 'Gemini Flash-Lite', supportedGenerationMethods: ['generateContent'] },
+];
+const httpResponse = (status, payload) => ({
+  getResponseCode: () => status, getContentText: () => JSON.stringify(payload),
+});
+const geminiResponse = (items) => httpResponse(200, {
+  candidates: [{ finishReason: 'STOP', content: { parts: [{ text: JSON.stringify(items) }] } }],
+});
+
 function harness() {
   const tabs = new Map();
   const messages = [];
   const listCalls = [];
+  const modelCalls = [];
+  let answerGemini = (_url, _request, inputs) => inputs
+    ? geminiResponse(inputs.map(() => ({ category: 'food_drink', confidence: 0.9, reason: 'Restaurant' })))
+    : httpResponse(200, { models: geminiModels });
   const scriptProperties = properties();
   const userProperties = properties();
   const cache = new Map();
@@ -120,7 +136,15 @@ function harness() {
       base64DecodeWebSafe: (value) => [...Buffer.from(value, 'base64url')],
       newBlob: (data) => ({ getDataAsString: () => Buffer.from(data).toString('utf8') }),
     },
-    UrlFetchApp: { fetchAll: (urls) => urls.map(() => ({ getResponseCode: () => 404, getContentText: () => '' })) },
+    UrlFetchApp: {
+      fetchAll: (urls) => urls.map(() => ({ getResponseCode: () => 404, getContentText: () => '' })),
+      fetch: (url, options) => {
+        const request = options.payload ? JSON.parse(options.payload) : null;
+        const inputs = request ? JSON.parse(request.contents[0].parts[0].text) : null;
+        modelCalls.push({ url, request, inputs });
+        return answerGemini(url, request, inputs, options);
+      },
+    },
     Gmail: { Users: {
       Labels: { list: () => ({ labels: [{ name: 'Bank alerts', id: 'Label_1' }] }) },
       Messages: {
@@ -153,7 +177,7 @@ function harness() {
   });
   for (const file of [
     'Defaults.js', 'BundledRules.js', 'RuleEngine.js', 'Transforms.js', 'EmailAuth.js', 'LedgerRules.js',
-    'ClassificationRules.js', 'Store.js', 'Migrations.js', 'Registry.js', 'Poller.js', 'Setup.js', 'Api.js',
+    'ClassificationRules.js', 'Classifier.js', 'Store.js', 'Migrations.js', 'Registry.js', 'Poller.js', 'Setup.js', 'Api.js',
   ]) vm.runInContext(source(file), context, { filename: file });
   const invoke = (code) => vm.runInContext(code, context);
   const call = (action, params) => {
@@ -175,8 +199,8 @@ function harness() {
     assert.equal(response.ok, true);
     return preview.data.summary;
   };
-  const addMessage = (id, fixture, ago, labelIds = ['INBOX', 'Label_1']) => {
-    const sample = fixtures.get(fixture);
+  const addMessage = (id, fixture, ago, labelIds = ['INBOX', 'Label_1'], edit = (value) => value) => {
+    const sample = edit(fixtures.get(fixture));
     const sender = /\b[\w.]+@[\w.]+/.exec(sample.from)[0];
     messages.push({ id, internalDate: instant - ago, sender, labelIds,
       payload: { mimeType: 'multipart/alternative',
@@ -187,7 +211,8 @@ function harness() {
         ] },
     });
   };
-  return { call, invoke, setup, tabs, triggers, form, addMessage, listCalls,
+  return { call, invoke, setup, tabs, triggers, form, addMessage, listCalls, modelCalls, userProperties,
+    answerWith: (reply) => { answerGemini = reply; },
     advance: (delta) => { instant += delta; },
     fail: (id, count) => { failMessage = id; failuresRemaining = count; },
     owner: (name) => { owner = name; },
@@ -364,4 +389,108 @@ test('an empty Gmail search completes its window and allows new mail on the next
   assert.equal(next.summary.counts.created, 1);
   assert.equal(next.summary.pending, 0);
   assert.equal(app.read('Expenses').length, 1);
+});
+
+const testKey = 'example-classifier-key';
+const testModel = 'gemini-3.1-flash-lite';
+
+function enableGemini(app) {
+  const form = { ...app.form(), gemini_enabled: true, gemini_key: testKey, gemini_model: testModel };
+  assert.match(app.call('previewSetup', { form }).error, /Test the Gemini key/);
+  const models = app.call('testGeminiKey', { key: testKey }).data.models;
+  assert.equal(models.length, 1);
+  assert.equal(models[0].id, testModel);
+  app.setup(form);
+  return form;
+}
+
+function addPurchase(app, id, merchant, amount, reference, ago) {
+  const update = (body) => body.replaceAll('WARUNG SEDERHANA BAROKAH - ID', merchant)
+    .replaceAll('20.000,00', amount).replaceAll('1000000000000000001', reference);
+  app.addMessage(id, 'mandiri/m01-qris-debit.eml', ago, ['INBOX', 'Label_1'],
+    (message) => ({ ...message, text: update(message.text), html: update(message.html) }));
+}
+
+test('one batch classifies new purchases, saves merchant categories and links a confirmation to its expense', () => {
+  const app = harness();
+  const form = enableGemini(app);
+  const setupState = app.call('setupState').data;
+  assert.equal(setupState.geminiKeySuffix, testKey.slice(-4));
+  assert.ok(!JSON.stringify(setupState).includes(testKey));
+  const preview = app.call('previewSetup', { form }).data;
+  const replacement = { ...form, gemini_key: 'example-replacement-key' };
+  assert.equal(app.call('testGeminiKey', { key: replacement.gemini_key }).ok, true);
+  assert.match(app.call('completeSetup', { form: replacement, token: preview.token }).error, /Preview the current choices/);
+  addPurchase(app, 'first', 'Example Noodle', '21.000,00', '1000000000000000101', 1000);
+  addPurchase(app, 'duplicate', 'Example Duplicate', '22.000,00', '1000000000000000101', 1100);
+  addPurchase(app, 'second', 'Example Supplies', '23.000,00', '1000000000000000102', 1200);
+  addPurchase(app, 'confirmation', 'Tokopedia Example', '24.000,00', '1000000000000000103', 1300);
+  const result = app.invoke('pollMail()');
+  assert.equal(result.ok, true);
+  assert.equal(result.summary.counts.created, 3);
+  assert.equal(result.summary.counts.linked, 1);
+
+  const generation = () => app.modelCalls.filter(({ request }) => request);
+  assert.equal(generation().length, 1);
+  assert.deepEqual(generation()[0].inputs.map(({ merchant }) => merchant), ['Example Noodle', 'Example Supplies']);
+  assert.deepEqual(Object.keys(generation()[0].inputs[0]).sort(), ['amount', 'currency', 'merchant', 'payment_method']);
+  assert.ok(generation()[0].request.generationConfig.responseSchema.items.properties.category.enum.includes('food_drink'));
+  assert.equal(app.read('MerchantRules').length, 2);
+  const review = app.read('Review')[0];
+  assert.equal(review.kind, 'confirm_category');
+  assert.equal(app.read('Expenses').find((row) => row.id === review.expense_id).category, 'shopping');
+
+  app.advance(60000);
+  addPurchase(app, 'repeat', 'EXAMPLE-NOODLE', '25.000,00', '1000000000000000104', 1000);
+  const repeat = app.invoke('pollMail()');
+  assert.equal(repeat.ok, true);
+  assert.equal(repeat.summary.counts.created, 1);
+  assert.equal(generation().length, 1);
+  assert.equal(app.read('MerchantRules').find(({ merchant_key }) => merchant_key === 'example noodle').use_count, 2);
+  assert.equal(app.read('Review').length, 1);
+});
+
+test('a rejected or removed Gemini key leaves normal polling on keyword and Other fallback', () => {
+  const app = harness();
+  enableGemini(app);
+  app.answerWith(() => httpResponse(403, {}));
+  addPurchase(app, 'invalid-key', 'Example Coffee', '21.000,00', '1000000000000000111', 1000);
+  assert.equal(app.invoke('pollMail()').ok, true);
+  assert.equal(app.read('Expenses')[0].category_source, 'keyword');
+  app.userProperties.deleteProperty('GEMINI_API_KEY');
+  app.advance(60000);
+  addPurchase(app, 'missing-key', 'Example Unknown', '22.000,00', '1000000000000000112', 1000);
+  assert.equal(app.invoke('pollMail()').ok, true);
+  assert.equal(app.read('Expenses')[1].category, 'other');
+  assert.equal(app.read('MerchantRules').length, 0);
+  assert.equal(app.modelCalls.filter(({ request }) => request).length, 1);
+});
+
+test('classification caps Gemini requests and accepts only valid active suggestions at the threshold', () => {
+  const rows = [];
+  const store = { rows: () => [...rows], add: (_table, entries) => { rows.push(...entries); return entries; } };
+  const sizes = [];
+  const classifier = Classifier.create(store, {
+    settings: { gemini_enabled: true, gemini_model: testModel, max_ai_calls_per_run: 99 },
+    rules: classifierRules, categories: ['food_drink', 'other'], key: testKey,
+    fetch: (_url, options) => {
+      const request = JSON.parse(options.payload);
+      const items = JSON.parse(request.contents[0].parts[0].text);
+      sizes.push(items.length);
+      return geminiResponse(items.map((_item, index) => {
+        if (index === 0) return { category: 'inactive', confidence: 0.99, reason: 'Inactive' };
+        if (index === 1) return { category: 'food_drink', confidence: 0.64, reason: 'Too uncertain' };
+        return { category: 'food_drink', confidence: 0.65, reason: 'Food' };
+      }));
+    },
+  });
+  const inputs = Array.from({ length: 205 }, (_, index) =>
+    ({ merchant: 'Example Shop ' + index, amount_minor: 300, currency: 'USD', payment_method: 'credit_card' }));
+  const decisions = classifier.classify(inputs);
+  assert.deepEqual(sizes, Array(20).fill(10));
+  assert.equal(rows.length, 160);
+  assert.equal(decisions[0].source, 'other');
+  assert.equal(decisions[1].source, 'other');
+  assert.equal(decisions[2].source, 'model');
+  assert.equal(decisions[200].source, 'other');
 });

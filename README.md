@@ -47,6 +47,8 @@ Set up the private Apps Script project using the [Phase 0 guide](docs/PHASE_0.md
 npx --yes --package=@google/clasp@3.4.1 -- clasp --user dev run devSelfTest
 ```
 
+For Setup screenshots, run `npx playwright install chromium` once, then `npm run screenshots`. Run `npm run screenshots -- --chrome` to use an installed Google Chrome instead.
+
 Run `npm run anonymize -- path/to/sample.eml` with an exported Gmail message. It writes a draft to the ignored `dev/anonymized/` directory. Use `--owner-funding` for a debit purchase funded by the account holder or `--self-transfer` for a transfer to the account holder. Review the entire draft before moving it into `fixtures/` and adding its expected result to `fixtures/expected.json`.
 
 The reference parser is local-only. The [project plan](docs/PROJECT_PLAN.md#before-going-public) lists the source material to exclude before publishing.

@@ -94,7 +94,7 @@ const Poller = (() => {
     for (const review of reviews) {
       try {
         const ref = JSON.parse(review.candidate_json)?.source_ref;
-        if (ref) draft.set(ref, review);
+        if (ref) draft.set(review.kind + ':' + ref, review);
       } catch (_) {
         // Unrelated, older Review rows can have an empty candidate.
       }
@@ -103,18 +103,20 @@ const Poller = (() => {
       refs: new Set(reviews.map((review) => review.ref)) };
   }
 
-  function reviewRecord(store, ledger, email, fields, detail, bank) {
-    const source = sourceRef(email.gmailId);
-    if (ledger.draft.has(source)) return;
-    let ref = digestRef(source);
-    for (let attempt = 1; ledger.refs.has(ref); attempt++) ref = digestRef(source + ':' + attempt);
+  function reviewRecord(store, ledger, entry, fields, kind = 'review', expenseId = '') {
+    const source = sourceRef(entry.gmail_id);
+    const key = kind + ':' + source;
+    if (ledger.draft.has(key)) return;
+    const seed = kind === 'review' ? source : key;
+    let ref = digestRef(seed);
+    for (let attempt = 1; ledger.refs.has(ref); attempt++) ref = digestRef(seed + ':' + attempt);
     const row = store.add('Review', [{
-      ref, kind: 'review', created_at: Store.now(), bank,
-      subject: email.subject, detail, candidate_json: JSON.stringify({ ...fields, source_ref: source }),
-      expense_id: '', status: 'open', resolved_at: '',
-    }], 'review_opened', detail)[0];
+      ref, kind, created_at: Store.now(), bank: entry.bank,
+      subject: entry.subject, detail: entry.detail, candidate_json: JSON.stringify({ ...fields, source_ref: source }),
+      expense_id: expenseId, status: 'open', resolved_at: '',
+    }], 'review_opened', entry.detail)[0];
     ledger.refs.add(ref);
-    ledger.draft.set(source, row);
+    ledger.draft.set(key, row);
   }
 
   function record(store, ledger, row) {
@@ -125,12 +127,7 @@ const Poller = (() => {
     return saved.status;
   }
 
-  function classify(fields, active, categories) {
-    return ClassificationRules.classifyCategory(fields, { rules: active.keywords, activeCategories: categories });
-  }
-
-  function processMessage(store, ledger, email, bank, rules, settings, active, categories) {
-    if (ledger.seen.has(email.gmailId)) return 'skip';
+  function planMessage(store, ledger, email, bank, rules, settings) {
     const parsed = RuleEngine.parseEmail(email, rules, { owner_names: settings.owner_names, currencies: Defaults.currencies });
     const fields = parsed.fields;
     const now = Store.now();
@@ -144,46 +141,66 @@ const Poller = (() => {
     if (parsed.outcome !== 'expense' && fields.bank_reference) {
       const duplicate = store.findDuplicate(ledger.ingestion, [], { ...fields, gmail_id: email.gmailId });
       if (duplicate.status === 'linked') {
-        return record(store, ledger, { ...ingestion, status: 'linked', expense_id: duplicate.expense_id,
-          detail: 'Duplicate bank reference.' });
+        return { ingestion: { ...ingestion, status: 'linked', expense_id: duplicate.expense_id,
+          detail: 'Duplicate bank reference.' } };
       }
     }
     if (parsed.outcome === 'review') {
-      reviewRecord(store, ledger, email, fields, parsed.detail, bank.id);
-      return record(store, ledger, { ...ingestion, status: 'review' });
+      return { ingestion: { ...ingestion, status: 'review' }, review: fields };
     }
     if (parsed.outcome !== 'expense') {
       const status = parsed.outcome === 'ignore' ? 'ignored' : parsed.outcome;
-      return record(store, ledger, { ...ingestion, status });
+      return { ingestion: { ...ingestion, status } };
     }
 
     const source = sourceRef(email.gmailId);
     const previous = ledger.source.get(source);
-    if (previous) return record(store, ledger, { ...ingestion, status: 'created', expense_id: previous.id });
+    if (previous) return { ingestion: { ...ingestion, status: 'created', expense_id: previous.id }, expense: previous };
 
     const duplicate = store.findDuplicate(ledger.ingestion, ledger.expenses,
       { ...fields, gmail_id: email.gmailId }, Number(settings.email_duplicate_window_minutes ?? 15));
     if (duplicate.status === 'linked') {
-      return record(store, ledger, { ...ingestion, status: 'linked', expense_id: duplicate.expense_id,
-        detail: duplicate.reason === 'bank_reference' ? 'Duplicate bank reference.' : 'Matched an existing expense.' });
+      return { ingestion: { ...ingestion, status: 'linked', expense_id: duplicate.expense_id,
+        detail: duplicate.reason === 'bank_reference' ? 'Duplicate bank reference.' : 'Matched an existing expense.' } };
     }
     if (duplicate.status === 'review') {
-      const detail = 'More than one existing expense matches.';
-      reviewRecord(store, ledger, email, fields, detail, bank.id);
-      return record(store, ledger, { ...ingestion, status: 'review', detail });
+      return { ingestion: { ...ingestion, status: 'review', detail: 'More than one existing expense matches.' }, review: fields };
     }
-    if (duplicate.status === 'skip') return 'skip';
+    if (duplicate.status === 'skip') return null;
 
-    const category = classify(fields, active, categories);
-    const expense = store.addExpense({
+    const expense = {
       id: Utilities.getUuid(), expense_at: fields.expense_at, amount_minor: fields.amount_minor,
       currency: fields.currency, bank: fields.bank, payment_method: fields.payment_method,
-      merchant: fields.merchant, category: category.category, note: fields.note, source: 'email',
-      source_ref: source, category_source: category.source, created_at: now, updated_at: now, deleted_at: '',
-    }, 'Bank email');
+      merchant: fields.merchant, note: fields.note, source: 'email', source_ref: source,
+      created_at: now, updated_at: now, deleted_at: '',
+    };
+    return { ingestion: { ...ingestion, status: 'created', expense_id: expense.id }, expense, candidate: fields };
+  }
+
+  function rememberExpense(ledger, expense) {
     ledger.expenses.push(expense);
-    ledger.source.set(source, expense);
-    return record(store, ledger, { ...ingestion, status: 'created', expense_id: expense.id });
+    ledger.source.set(expense.source_ref, expense);
+  }
+
+  function writePlan(context, plan, decision) {
+    const { store, ledger, active, classifier } = context;
+    let { expense } = plan;
+    const { ingestion } = plan;
+    if (plan.review) reviewRecord(store, ledger, ingestion, plan.review);
+    if (decision) {
+      expense = store.addExpense({ ...expense, category: decision.category, category_source: decision.source }, 'Bank email');
+      rememberExpense(ledger, expense);
+    }
+    if (expense) {
+      classifier.trackUse(expense, ledger.expenses);
+      if (ClassificationRules.confirmCategory(expense.merchant, active.keywords)) {
+        const fields = { merchant: expense.merchant, category: expense.category, payment_method: expense.payment_method,
+          bank: expense.bank, expense_at: expense.expense_at, amount_minor: expense.amount_minor, currency: expense.currency };
+        reviewRecord(store, ledger, { ...ingestion, detail: 'Confirm the category for this merchant.' }, fields,
+          'confirm_category', expense.id);
+      }
+    }
+    return record(store, ledger, ingestion);
   }
 
   function tally(target, key) {
@@ -231,8 +248,46 @@ const Poller = (() => {
     return result;
   }
 
+  function prepareBatch(context, bank, rules, window, options, budget) {
+    const { ledger, store, settings, classifier } = context;
+    const size = classifier.canAsk() ? Classifier.batchSize : 1;
+    // Earlier messages in this batch participate in dedupe before any model request.
+    const pendingLedger = size === 1 ? ledger :
+      { ingestion: [...ledger.ingestion], expenses: [...ledger.expenses], source: new Map(ledger.source), seen: new Map(ledger.seen) };
+    const batch = [];
+    for (const id of window.pending.slice(0, size)) {
+      if (!timeLeft(budget)) break;
+      budget.processed++;
+      const item = { id };
+      batch.push(item);
+      if (pendingLedger.seen.has(id)) {
+        item.skip = true;
+        continue;
+      }
+      try {
+        const message = fetchMessage(id);
+        if (message.receivedMs < window.since || message.receivedMs >= window.until ||
+            !(options.labelIds ?? []).every((label) => message.labels.includes(label))) continue;
+        item.receivedMs = message.receivedMs;
+        item.plan = planMessage(store, pendingLedger, message, bank, rules, settings);
+        if (size > 1 && item.plan) {
+          if (item.plan.candidate) rememberExpense(pendingLedger, item.plan.expense);
+          pendingLedger.ingestion.push(item.plan.ingestion);
+          pendingLedger.seen.set(id, item.plan.ingestion);
+        }
+      } catch (error) {
+        item.error = error;
+        break;
+      }
+    }
+    const eligible = batch.filter(({ plan }) => plan?.candidate);
+    const classifications = classifier.classify(eligible.map(({ plan }) => plan.candidate));
+    eligible.forEach((item, index) => { item.category = classifications[index]; });
+    return batch;
+  }
+
   function scanBank(context, bank, budget) {
-    const { settings, active, store, ledger, properties, categories, labels, floor } = context;
+    const { active, store, ledger, properties, labels, floor } = context;
     const rules = bankRules(bank, active.rules);
     const signature = JSON.stringify([bank.mail_location, bank.label_name, rules.flatMap(({ match }) => match.from), floor]);
     const key = progressKey + bank.id;
@@ -249,7 +304,7 @@ const Poller = (() => {
     const options = buildQuery(bank, rules, window.since, window.until, labels);
     save();
 
-    while (timeLeft(budget)) {
+    scan: while (timeLeft(budget)) {
       if (!window.pending.length) {
         if (window.exhausted) break;
         let page;
@@ -274,34 +329,37 @@ const Poller = (() => {
         }
       }
 
-      const id = window.pending[0];
-      budget.processed++;
-      try {
-        if (ledger.seen.has(id)) {
-          tally(budget.counts, 'skip');
-        } else {
-          const message = fetchMessage(id);
-          if (message.receivedMs >= window.since && message.receivedMs < window.until &&
-              (options.labelIds ?? []).every((label) => message.labels.includes(label))) {
-            const status = processMessage(store, ledger, message, bank, rules, settings, active, categories);
-            window.latest = Math.max(window.latest, message.receivedMs);
-            tally(budget.counts, status);
+      const batch = prepareBatch(context, bank, rules, window, options, budget);
+      for (const item of batch) {
+        if (Date.now() >= budget.deadline) break scan;
+        try {
+          if (item.error) throw item.error;
+          if (item.plan) {
+            tally(budget.counts, writePlan(context, item.plan, item.category));
+            window.latest = Math.max(window.latest, item.receivedMs);
+          } else if (item.skip) {
+            tally(budget.counts, 'skip');
           }
+        } catch (_) {
+          budget.errors++;
+          window.retry++;
+          save();
+          if (window.retry < retries) break scan;
+          if (!ledger.seen.has(item.id)) {
+            record(store, ledger, { gmail_id: item.id, bank: bank.id, status: 'error',
+              detail: 'The message could not be processed after retry.', processed_at: Store.now() });
+            tally(budget.counts, 'error');
+          }
+          window.retry = 0;
+          window.pending.shift();
+          save();
+          // Re-plan the remaining messages against the rows that actually committed.
+          continue scan;
         }
-      } catch (_) {
-        budget.errors++;
-        window.retry++;
+        window.retry = 0;
+        window.pending.shift();
         save();
-        if (window.retry < retries) break;
-        if (!ledger.seen.has(id)) {
-          record(store, ledger, { gmail_id: id, bank: bank.id, status: 'error',
-            detail: 'The message could not be processed after retry.', processed_at: Store.now() });
-          tally(budget.counts, 'error');
-        }
       }
-      window.retry = 0;
-      window.pending.shift();
-      save();
     }
 
     if (!window.pending.length && window.exhausted) {
@@ -327,6 +385,8 @@ const Poller = (() => {
     const active = Registry.getActiveRules(store, settings, { refresh: true });
     const ledger = readLedger(store);
     const categories = store.rows('Categories').filter((item) => String(item.active).toLowerCase() === 'true').map(({ id }) => id);
+    const classifier = Classifier.create(store, { settings, rules: active.keywords, categories, deadline: budget.deadline,
+      key: settings.gemini_enabled === 'true' ? PropertiesService.getUserProperties().getProperty('GEMINI_API_KEY') : '' });
     const labels = gmailLabels(banks);
     const offset = Math.max(0, banks.findIndex((bank) => bank.id === properties.getProperty('mail_poll_next_bank')));
     for (let index = 0; index < banks.length; index++) {
@@ -339,7 +399,7 @@ const Poller = (() => {
       }
       properties.setProperty('mail_poll_next_bank', banks[(position + 1) % banks.length].id);
       try {
-        scanBank({ settings, active, store, ledger, properties, categories, labels, floor }, bank, budget);
+        scanBank({ settings, active, store, ledger, properties, classifier, labels, floor }, bank, budget);
       } catch (_) {
         budget.errors++;
         budget.pending++;
